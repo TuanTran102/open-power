@@ -16,11 +16,14 @@ description: Execute the implementation plan using strict TDD and Subagents, the
      GIT_DIR=$(cd "$(git rev-parse --git-dir 2>/dev/null)" && pwd -P)
      GIT_COMMON=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd -P)
      ```
-   - If not isolated (`GIT_DIR == GIT_COMMON`), immediately create and switch:
+   - **Single-Repo / Monorepo**: If not isolated (`GIT_DIR == GIT_COMMON`), immediately create and switch:
      1. Verify `.worktrees` is ignored: `git check-ignore -q .worktrees/ || (echo ".worktrees/" >> .gitignore && git commit -am "chore: ignore .worktrees")`
      2. Create worktree: `git worktree add .worktrees/<change-name> -b feat/<change-name>`
-   - **CRITICAL CONSTRAINT**: ALL subsequent file edits, tool calls, and test executions MUST target the `.worktrees/<change-name>/` directory. NEVER touch the root workspace during implementation.
-   - Run baseline tests inside `.worktrees/<change-name>/` to verify clean state before proceeding (in monorepos, run the affected-package scoped test command from `tasks.md` / `.opow/project.md`, falling back to the full suite for single-package repos).
+   - **Multi-Repo Hub** (when `.opow/repos.yaml` exists):
+     1. For each repo in `Affected Repos` (`design.md`), create centralized worktree via `git -C <repo-path> worktree add <hub>/.worktrees/<repo-name>/<change-id> -b feat/<change-id>` (never modifying child repo `.gitignore`).
+     2. Run each affected repo's `setup_cmd` (if needed) and baseline `test_cmd` inside `.worktrees/<repo-name>/<change-id>/` in `depends_on` order.
+   - **CRITICAL CONSTRAINT**: ALL subsequent file edits, tool calls, and test executions MUST target `.worktrees/<change-name>/` (or `.worktrees/<repo-name>/<change-id>/` in multi-repo hubs). NEVER touch the root workspace during implementation.
+   - Run baseline tests inside the worktree to verify clean state before proceeding (in monorepos, run the affected-package scoped test command from `tasks.md` / `.opow/project.md`, falling back to the full suite for single-package repos).
 
 2. **Pick Next Frontier Tasks (Task Graph)**:
    - Read `.opow/changes/<change-name>/tasks.md` and select from the **frontier**: all unchecked `- [ ]` tasks whose `Blocked by` dependencies are all checked `[x]` (or `None`).
@@ -45,16 +48,18 @@ description: Execute the implementation plan using strict TDD and Subagents, the
    - Check off `- [x]` in `.opow/changes/<change-name>/tasks.md` and repeat until all tasks are complete.
 
 6. **Final Verification Gate (`opow-verification-before-completion`)**:
-   - **Run Automated Test Suite**: Inside `.worktrees/<change-name>/`, execute the affected-package (+ dependents if configured via `Affected Test` in `.opow/project.md`) test suite in monorepos, or the full project test suite (e.g. `npm test` or `pytest`) for single-package repos, and ensure a 100% pass rate.
+   - **Run Automated Test Suite**:
+     - Single-repo / Monorepo: Inside `.worktrees/<change-name>/`, execute the affected-package (+ dependents if configured via `Affected Test` in `.opow/project.md`) test suite in monorepos, or the full project test suite (e.g. `npm test` or `pytest`) for single-package repos, and ensure a 100% pass rate.
+     - Multi-Repo Hub: In `depends_on` order, run each affected repo's `test_cmd` (plus `lint_cmd`/`build_cmd` if configured in `.opow/repos.yaml`) inside `.worktrees/<repo-name>/<change-id>/` and ensure 100% pass rate.
    - **Step-by-step Delta Acceptance Criteria Check**:
      - Invoke `opow-verification-before-completion`.
      - Open `.opow/changes/<change-name>/specs/*.spec.md`.
      - Walk through every single scenario (*Given - When - Then*) in the `ADDED` and `MODIFIED` sections.
    - **Two-Axis Parallel Code Review (Fresh Context)**:
-     - Compute `git diff main...HEAD` (plus untracked files via `git ls-files --others --exclude-standard`) inside `.worktrees/<change-name>/`.
+     - Compute `git diff main...HEAD` (plus untracked files via `git ls-files --others --exclude-standard`) inside `.worktrees/<change-name>/` (or per affected repo via `git -C .worktrees/<repo-name>/<change-id> diff <default_branch>...HEAD` in multi-repo hubs).
      - Spawn **2 parallel subagents with fresh context windows** so neither pollutes the other or inherits implementer bias:
        1. **Spec Reviewer**: Compare the diff against `.opow/changes/<change-name>/specs/*.spec.md`. Report missing/partial requirements, scope creep (unrequested behavior), and misimplemented behavior, quoting spec lines.
-       2. **Standards Reviewer**: Compare the diff against repo standards (`AGENTS.md`, `CODING_STANDARDS.md`, `.opow/project.md` if present, plus package-local `<package>/AGENTS.md` and `<package>/CODING_STANDARDS.md` for affected packages in monorepos) plus the **Fowler smell baseline** (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Repo standards override the baseline; smells are judgement calls; skip what tooling already enforces.
+       2. **Standards Reviewer**: Compare the diff against repo standards (`AGENTS.md`, `CODING_STANDARDS.md`, `.opow/project.md` if present, package-local `<package>/AGENTS.md` and `<package>/CODING_STANDARDS.md` in monorepos, and repo-local `<repo>/AGENTS.md` / `<repo>/CODING_STANDARDS.md` + `stack` conventions from `.opow/repos.yaml` in multi-repo hubs) plus the **Fowler smell baseline** (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Repo standards override the baseline; smells are judgement calls; skip what tooling already enforces.
      - Present `## Spec` and `## Standards` reports separately without merging or reranking. Resolve confirmed findings and re-run the affected-package (or full) test suite before handoff.
    - **Verify Living Spec Ready**: Confirm all delta requirements are implemented and ready to merge into `.opow/specs/`.
 

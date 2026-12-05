@@ -18,7 +18,7 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
    - Read `design.md` (specifically `## 3. Affected Files & Context Manifest`) to collect finalized source and test file paths.
 
 2. **Merge into Living Specs (`.opow/specs/`)**:
-   - For each modified domain, update or create `.opow/specs/<domain>/spec.md` (or nested monorepo `.opow/specs/<package>/<domain>/spec.md`):
+   - For each modified domain, update or create `.opow/specs/<domain>/spec.md` (monorepo: `.opow/specs/<package>/<domain>/spec.md`; multi-repo hub: `.opow/specs/<repo>/<domain>/spec.md`, `<repo>/<package>/<domain>/spec.md`, or `.opow/specs/_shared/<contract>/spec.md`):
      - Apply `ADDED` requirements to the living spec.
      - Update `MODIFIED` requirements in the living spec.
      - Deprecate or remove `REMOVED` requirements from the living spec.
@@ -30,17 +30,24 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
    - Ensure `README.md` and user guides are fully updated and consistent with the new implementation.
 
 4. **Merge Code & Clean up Worktree**:
-   - Switch to the main branch on the primary workspace and merge `feat/<change-id>`:
+   - **Single-Repo / Monorepo**: Switch to the main branch on the primary workspace and merge `feat/<change-id>`:
      ```bash
      git checkout main
      git merge feat/<change-id>
      ```
-   - Verify affected-package tests (from `tasks.md` / `.opow/project.md` `Affected Test`, falling back to full test suite for single-package repos) pass on `main`.
-   - Remove the isolated worktree and delete the feature branch:
+     Verify affected-package tests (from `tasks.md` / `.opow/project.md` `Affected Test`, falling back to full test suite for single-package repos) pass on `main`, then remove the worktree and branch:
      ```bash
      git worktree remove .worktrees/<change-id>
      git branch -d feat/<change-id>
      ```
+   - **Multi-Repo Hub** (when `.opow/repos.yaml` exists):
+     1. In `depends_on` order, for each affected repo: checkout its `default_branch` via `git -C <repo-path> checkout <default_branch>`, merge `feat/<change-id>`, and run its `test_cmd`.
+     2. **Halt immediately** on any merge conflict or `test_cmd` failure, preserving remaining `.worktrees/<repo-name>/<change-id>/` directories for resolution.
+     3. Once all affected repos pass, remove each centralized worktree and branch:
+        ```bash
+        git -C <repo-path> worktree remove <hub>/.worktrees/<repo-name>/<change-id>
+        git -C <repo-path> branch -d feat/<change-id>
+        ```
 
 5. **Clean Up Change Folder**:
    - Delete the completed folder `.opow/changes/YYYYMMDDHHmmss-<slug>/` (full history remains in git history via the `[<timestamp>]` commit prefix).

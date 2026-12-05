@@ -288,6 +288,44 @@ describe("workflows / slash commands", () => {
             "opow-archive.md should run affected-package verification with full-suite fallback after merge"
         );
     });
+
+    it("workflows support multi-repo hub (.opow/repos.yaml), _shared contracts, centralized worktrees, polyglot verification, and depends_on archive", () => {
+        const initContent = fs.readFileSync(path.join(workflowsDir, "opow-init.md"), "utf8");
+        assert.ok(initContent.includes(".opow/repos.yaml"), "opow-init.md should populate .opow/repos.yaml for multi-repo hubs");
+        assert.ok(initContent.includes("setup_cmd") && initContent.includes("test_cmd") && initContent.includes("depends_on"), "opow-init.md should document polyglot repo registry fields");
+
+        for (const wf of ["opow-explore.md", "opow-spec.md", "opow-fast.md", "opow-sync-spec.md", "opow-archive.md"]) {
+            const content = fs.readFileSync(path.join(workflowsDir, wf), "utf8");
+            assert.ok(
+                content.includes("<repo>/<domain>/spec.md"),
+                `${wf} should support .opow/specs/<repo>/<domain>/spec.md`
+            );
+        }
+
+        for (const wf of ["opow-explore.md", "opow-spec.md", "opow-sync-spec.md", "opow-archive.md"]) {
+            const content = fs.readFileSync(path.join(workflowsDir, wf), "utf8");
+            assert.ok(
+                content.includes("_shared/<contract>/spec.md"),
+                `${wf} should support .opow/specs/_shared/<contract>/spec.md`
+            );
+        }
+
+        const specContent = fs.readFileSync(path.join(workflowsDir, "opow-spec.md"), "utf8");
+        assert.ok(specContent.includes(".opow/repos.yaml") && specContent.includes("Affected Repos") && specContent.includes("Repo:"), "opow-spec.md should reference .opow/repos.yaml, Affected Repos, and Repo:");
+
+        const planContent = fs.readFileSync(path.join(workflowsDir, "opow-plan.md"), "utf8");
+        assert.ok(planContent.includes(".opow/repos.yaml") && planContent.includes("test_cmd"), "opow-plan.md should propagate per-repo test_cmd");
+
+        const implContent = fs.readFileSync(path.join(workflowsDir, "opow-implement.md"), "utf8");
+        assert.ok(implContent.includes(".worktrees/<repo-name>/<change-id>") && implContent.includes("git -C"), "opow-implement.md should create centralized .worktrees/<repo-name>/<change-id> via git -C");
+        assert.ok(implContent.includes("setup_cmd") && implContent.includes("test_cmd") && implContent.includes("lint_cmd") && implContent.includes("depends_on"), "opow-implement.md should run polyglot commands in depends_on order");
+        assert.ok(implContent.includes("<default_branch>") && implContent.includes("<repo>/AGENTS.md"), "opow-implement.md should run Two-Axis Review per affected repo");
+
+        const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
+        assert.ok(archiveContent.includes("depends_on") && archiveContent.includes("default_branch"), "opow-archive.md should merge affected repos in depends_on order");
+        assert.ok(archiveContent.toLowerCase().includes("halt"), "opow-archive.md should halt immediately on conflict or test failure");
+        assert.ok(archiveContent.includes("git -C") && archiveContent.includes("worktree remove"), "opow-archive.md should remove centralized worktrees via git -C");
+    });
 });
 
 
