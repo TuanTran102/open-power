@@ -18,6 +18,7 @@ description: Audit codebase modifications or Git diff and synchronize changes in
 3. **Select Sync Mode**:
    - **Mode A (Change Proposal)**: Scaffold `.opow/changes/sync-<feature>/` with `proposal.md`, `design.md`, `tasks.md`, and delta `specs/`.
    - **Mode B (Direct Sync)**: Directly update the corresponding `.opow/specs/<domain>/spec.md` with new/modified requirements.
+   - **Project Context (Opt-in)**: If `.opow/project.md` exists and the diff altered Tech Stack, Architecture Boundaries, or Build/Test/Lint commands, update `.opow/project.md` (keep strictly `< 80 lines`).
 
 4. **Verify & Sign-off**:
    - Review the generated or updated specifications with the user to ensure 100% alignment with actual code behavior.

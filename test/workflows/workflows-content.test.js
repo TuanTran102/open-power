@@ -204,6 +204,10 @@ describe("workflows / slash commands", () => {
 
         const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
         assert.ok(archiveContent.includes(".opow/roadmap.md") && archiveContent.includes("[x]"), "opow-archive.md should optionally tick off completed milestones in roadmap.md");
+        assert.ok(archiveContent.includes(".opow/project.md") && archiveContent.includes("< 80 lines"), "opow-archive.md should optionally update .opow/project.md while keeping < 80 lines");
+
+        const syncSpecContent = fs.readFileSync(path.join(workflowsDir, "opow-sync-spec.md"), "utf8");
+        assert.ok(syncSpecContent.includes(".opow/project.md") && syncSpecContent.includes("< 80 lines"), "opow-sync-spec.md should optionally update .opow/project.md while keeping < 80 lines");
     });
 });
 
