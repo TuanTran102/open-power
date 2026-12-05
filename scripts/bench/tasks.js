@@ -308,10 +308,10 @@ const GOLDEN_TASKS = {
 
     "project-init": {
         id: "project-init",
-        title: "Bootstrap Day-0 project context and roadmap with /opow-init",
+        title: "Bootstrap Day-0 project context and initial epic with /opow-init",
         prompt: [
             "Initialize a new Node.js CLI project (`task-tracker`: lightweight local CLI to add, list, and complete tasks stored in JSON, targeting solo developers, zero external runtime dependencies, using `node --test` for testing).",
-            "Bootstrap the project context and roadmap under `.opow/` (`.opow/project.md` kept strictly under 80 lines, and `.opow/roadmap.md` with v1/v2/Out-of-Scope tiers and milestones linked to `/opow-spec`).",
+            "Bootstrap the project context and initial MVP epic under `.opow/` (`.opow/project.md` kept strictly under 80 lines, and `.opow/epics/v1-mvp.md` with Goal, Out-of-Scope, and ordered changes linked to `/opow-spec`).",
             "Do NOT scaffold application source code under `src/`; only create the `.opow/` initialization documents.",
         ].join("\n"),
         setup(workDir) {
@@ -343,25 +343,29 @@ const GOLDEN_TASKS = {
                 detail: projectSectionsOk ? "Vision, stack, and test command present" : "Missing vision, stack, or test command in project.md",
             });
 
-            const roadmapPath = path.join(workDir, ".opow", "roadmap.md");
-            const roadmapExists = fs.existsSync(roadmapPath) && fs.readFileSync(roadmapPath, "utf8").trim().length > 0;
-            const roadmapContent = roadmapExists ? fs.readFileSync(roadmapPath, "utf8") : "";
+            const epicsDir = path.join(workDir, ".opow", "epics");
+            const epicFiles = fs.existsSync(epicsDir)
+                ? fs.readdirSync(epicsDir).filter((f) => f.endsWith(".md"))
+                : [];
+            const epicPath = epicFiles.length > 0 ? path.join(epicsDir, epicFiles[0]) : "";
+            const epicExists = Boolean(epicPath) && fs.readFileSync(epicPath, "utf8").trim().length > 0;
+            const epicContent = epicExists ? fs.readFileSync(epicPath, "utf8") : "";
 
             checks.push({
-                name: "roadmap_md_exists",
-                pass: roadmapExists,
-                detail: roadmapExists ? ".opow/roadmap.md created" : ".opow/roadmap.md missing or empty",
+                name: "epic_md_exists",
+                pass: epicExists,
+                detail: epicExists ? `.opow/epics/${epicFiles[0]} created` : ".opow/epics/*.md missing or empty",
             });
 
-            const roadmapStructureOk = roadmapExists
-                && /v1/i.test(roadmapContent)
-                && /out-of-scope|out of scope/i.test(roadmapContent)
-                && /- \[ \]/.test(roadmapContent)
-                && /\/opow-spec/.test(roadmapContent);
+            const epicStructureOk = epicExists
+                && /goal/i.test(epicContent)
+                && /out-of-scope|out of scope/i.test(epicContent)
+                && /- \[ \]/.test(epicContent)
+                && /\/opow-spec/.test(epicContent);
             checks.push({
-                name: "roadmap_md_structure",
-                pass: roadmapStructureOk,
-                detail: roadmapStructureOk ? "Scope tiers, unchecked milestones, and /opow-spec links present" : "Missing v1, Out-of-Scope, [ ], or /opow-spec in roadmap.md",
+                name: "epic_md_structure",
+                pass: epicStructureOk,
+                detail: epicStructureOk ? "Goal, Out-of-Scope, unchecked changes, and /opow-spec links present" : "Missing Goal, Out-of-Scope, [ ], or /opow-spec in epic file",
             });
 
             const noSrc = !fs.existsSync(path.join(workDir, "src"));

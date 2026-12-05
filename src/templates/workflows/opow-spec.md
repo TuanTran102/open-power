@@ -1,5 +1,5 @@
 ---
-description: Author a structured OpenSpec change proposal (proposal.md, design.md, tasks.md, delta specs) in .opow/changes/.
+description: Author a structured OpenSpec change proposal (proposal.md, design.md, tasks.md, delta specs) in .opow/changes/, or decompose a large epic into .opow/epics/<epic-slug>.md.
 ---
 
 # Spec Workflow (/opow-spec)
@@ -11,7 +11,10 @@ description: Author a structured OpenSpec change proposal (proposal.md, design.m
 
 1. **Clarification, Exploration & Brainstorming**:
    - Invoke `opow-brainstorming`, `opow-openspec-explore`, and `opow-spec-driven-development`.
-   - **Read Project Context (Opt-in)**: If `.opow/project.md` exists, read it once for Tech Stack, Architecture Boundaries, and Build/Test commands (carry relevant constraints into `design.md` and test commands into `tasks.md` so downstream `/opow-plan` and `/opow-implement` do not need to re-read it). If `.opow/roadmap.md` exists, check it for milestone order, `domain`, and `Out-of-Scope` (`Non-Goals` in `proposal.md`). Skip if absent.
+   - **Read Project Context (Opt-in)**: If `.opow/project.md` exists, read it once for Tech Stack, Architecture Boundaries, and Build/Test commands (carry relevant constraints into `design.md` and test commands into `tasks.md` so downstream `/opow-plan` and `/opow-implement` do not need to re-read it). If active `.opow/epics/*.md` files exist and match `<slug>` (or a user-specified epic), read that epic for Goal, change ordering (`after:`), `domain`, and `Out-of-Scope` (`Non-Goals` in `proposal.md`). Skip if absent.
+   - **Epic Mode (Scope Gate)**: If the request is too large for a single change/PR (multiple independent features or loosely coupled domains), propose **Epic Mode** to the user. If approved:
+     - Populate `.opow/epics/<epic-slug>.md` from `.opow/templates/epic.md` with Goal, Scope, and ordered child changes (`- [ ] **<Title>** (domain: \`<domain>\`) — Next: \`/opow-spec <slug>\``).
+     - Present `.opow/epics/<epic-slug>.md` at the User Review Gate, wait for explicit approval, and **stop** (hand off to `/opow-spec <first-slug>` instead of creating `.opow/changes/`).
    - **Read Relevant Living Specs First (Selective & Progressive)**:
      - List domain folders under `.opow/specs/` (do **NOT** read all specs blindly).
      - Select ONLY the relevant `.opow/specs/<domain>/spec.md` file(s) matching the requested feature.
@@ -23,7 +26,7 @@ description: Author a structured OpenSpec change proposal (proposal.md, design.m
 2. **Initialize Change Workspace**:
    - Create `.opow/changes/YYYYMMDDHHmmss-<slug>/` (using current timestamp `YYYYMMDDHHmmss` and short descriptive slug, e.g. `20260901143000-auth-feature`) with subfolder `specs/`.
    - Copy and populate standard templates from `.opow/templates/` with YAML frontmatter (`change_id`, `created_at`, `status`):
-     - `proposal.md`: Why, Motivation, Scope, Non-Goals.
+     - `proposal.md`: Why, Motivation, Scope, Non-Goals. If this change belongs to an active epic in `.opow/epics/`, include `epic: <epic-slug>` in YAML frontmatter.
      - `design.md`: Architecture overview, codebase audit findings, and technical decisions. Populate `## 3. Affected Files & Context Manifest` with concrete file paths discovered during exploration (target files to modify/create, reference files, test files) to eliminate redundant exploration downstream.
      - `tasks.md`: Trackable checklist of implementation steps. Every task item MUST link directly to concrete target files `[target/file]` and corresponding test files `Test: [test/file]` to establish bounded execution (enriched in-place into an atomic TDD plan during `/opow-plan`).
      - `specs/<domain>.spec.md`: Delta Specs with `ADDED`, `MODIFIED`, `REMOVED` requirements and *Given-When-Then* scenarios.

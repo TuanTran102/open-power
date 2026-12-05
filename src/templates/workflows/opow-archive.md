@@ -46,6 +46,8 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
    - Delete the completed folder `.opow/changes/YYYYMMDDHHmmss-<slug>/` (full history remains in git history via the `[<timestamp>]` commit prefix).
 
 6. **Sign-off**:
-   - If `.opow/roadmap.md` exists and has a matching milestone, mark it `[x]` and suggest the next unchecked `/opow-spec <next-slug>`.
+   - If `proposal.md` specifies `epic: <epic-slug>` (or an active `.opow/epics/*.md` has a matching item), mark it `[x]` in `.opow/epics/<epic-slug>.md`:
+     - If unchecked `[ ]` items remain, suggest the next `/opow-spec <next-slug>`.
+     - If all items are now `[x]`, delete `.opow/epics/<epic-slug>.md` (and remove `.opow/epics/` if empty) so `.opow/epics/` only holds active epics (history remains in git and Living Specs).
    - If `.opow/project.md` exists and this change altered Tech Stack, Architecture Boundaries, or Build/Test/Lint commands, update `.opow/project.md` (keep strictly `< 80 lines`).
    - Inform the user that the change has been successfully integrated into the system's Living Specs and main branch.

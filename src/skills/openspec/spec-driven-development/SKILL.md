@@ -22,6 +22,9 @@ All change proposals SHALL use the chronological naming format `YYYYMMDDHHmmss-<
 
 ```text
 .opow/
+├── project.md                      # Optional Day-0 project context (< 80 lines)
+├── epics/                          # ACTIVE EPICS: Multi-change roadmaps (auto-deleted when done)
+│   └── <epic-slug>.md
 ├── specs/                          # LIVING SPECS: Source of truth of current system behavior
 │   └── <domain>/spec.md
 ├── changes/                        # ACTIVE CHANGES: In-flight change proposals (YYYYMMDDHHmmss-<slug>)
@@ -32,6 +35,8 @@ All change proposals SHALL use the chronological naming format `YYYYMMDDHHmmss-<
 │       └── specs/                  # Delta Specs for this change
 │           └── <domain>.spec.md    # Delta Spec + YAML frontmatter
 └── templates/                      # Standard OpenSpec templates with YAML frontmatter
+    ├── project.md
+    ├── epic.md
     ├── proposal.md
     ├── design.md
     ├── tasks.md
@@ -111,10 +116,10 @@ For frontend or UI/UX features, text specifications alone can leave ambiguity in
 
 ## 4. The 4-Step Development Loop
 
-1. **`/opow-spec` (Explore & Spec)**: List `.opow/specs/` and selectively, progressively read relevant `<domain>/spec.md` files (Overview + `Key Files / Code Map` first; for specs >200 lines, grep and read only matching requirement sections), brainstorm requirements (`opow-brainstorming`), audit codebase and dependencies (`opow-openspec-explore`), and author `.opow/changes/<change-id>/` (`proposal.md`, `design.md`, `tasks.md`, delta `specs/`). Populate `Affected Files & Context Manifest` in `design.md` and link all tasks in `tasks.md` directly to concrete file paths.
+1. **`/opow-spec` (Explore & Spec)**: List `.opow/specs/` and selectively, progressively read relevant `<domain>/spec.md` files (Overview + `Key Files / Code Map` first; for specs >200 lines, grep and read only matching requirement sections), brainstorm requirements (`opow-brainstorming`), audit codebase and dependencies (`opow-openspec-explore`). For oversized requests spanning multiple independent features/domains, enter **Epic Mode** to decompose into `.opow/epics/<epic-slug>.md` first. Otherwise, author `.opow/changes/<change-id>/` (`proposal.md`, `design.md`, `tasks.md`, delta `specs/`), populating `Affected Files & Context Manifest` in `design.md` and linking all tasks in `tasks.md` directly to concrete file paths.
 2. **`opow-writing-plans` (`/opow-plan`)**: Enrich `.opow/changes/<change-id>/tasks.md` in-place into atomic TDD steps, inheriting explicit file manifests and test targets (no separate `.opow/plans/` file).
 3. **`/opow-implement` (`opow-test-driven-development` + `opow-verification-before-completion`)**: Set up an isolated workspace via `opow-using-git-worktrees` (`.worktrees/<change-id>`), implement each task using Red-Green-Refactor + subagents, then validate 100% of Delta Acceptance Criteria and automated test suites before handoff.
-4. **`/opow-archive`**: Merge delta specs into living specs (`.opow/specs/`) and sync `Key Files / Code Map` from `design.md`, merge feature branch into `main`, clean up `.worktrees/<change-id>`, and delete the completed change folder `.opow/changes/<change-id>/`.
+4. **`/opow-archive`**: Merge delta specs into living specs (`.opow/specs/`) and sync `Key Files / Code Map` from `design.md`, merge feature branch into `main`, clean up `.worktrees/<change-id>`, delete the completed change folder `.opow/changes/<change-id>/`, and tick `[x]` in `.opow/epics/<epic-slug>.md` (deleting the epic file once all child changes are archived).
 
 *(Note: `/opow-explore` remains available as an optional standalone spike command, and `/opow-fast` provides a fast-track lane for bugfixes or scoped <3-file changes without `proposal.md`/`design.md` ceremony).*
 

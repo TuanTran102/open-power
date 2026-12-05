@@ -283,7 +283,7 @@ describe("golden task graders", () => {
         assert.equal(testsUpdated.pass, true);
     });
 
-    it("project-init fails on initial fixture and passes with lean project.md and roadmap.md", () => {
+    it("project-init fails on initial fixture and passes with lean project.md and initial epic", () => {
         const ws = makeTempDir("bench-task-init-");
         const task = getTask("project-init");
         task.setup(ws);
@@ -291,7 +291,7 @@ describe("golden task graders", () => {
         const failRes = task.grade(ws);
         assert.equal(failRes.pass, false);
 
-        fs.mkdirSync(path.join(ws, ".opow"), { recursive: true });
+        fs.mkdirSync(path.join(ws, ".opow", "epics"), { recursive: true });
         fs.writeFileSync(
             path.join(ws, ".opow", "project.md"),
             [
@@ -310,17 +310,18 @@ describe("golden task graders", () => {
             ].join("\n")
         );
         fs.writeFileSync(
-            path.join(ws, ".opow", "roadmap.md"),
+            path.join(ws, ".opow", "epics", "v1-mvp.md"),
             [
                 "---",
-                "project: task-tracker",
+                "epic: v1-mvp",
+                "status: active",
                 "updated_at: 2026-12-05",
                 "---",
-                "# Roadmap: task-tracker",
-                "## 1. Scope Tiers",
-                "- v1 (MVP): add, list, complete",
+                "# Epic: v1 MVP",
+                "## 1. Goal & Scope",
+                "- Goal: add, list, complete tasks locally",
                 "- Out-of-Scope: cloud sync",
-                "## 2. Milestones",
+                "## 2. Changes (Ordered)",
                 "- [ ] **Core CLI** (domain: `cli`) — Next: `/opow-spec core-cli`",
             ].join("\n")
         );

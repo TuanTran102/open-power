@@ -37,7 +37,7 @@ describe("commands / install", () => {
             assert.ok(fs.existsSync(path.join(tempDir, ".opow", "specs")));
             assert.ok(fs.existsSync(path.join(tempDir, ".opow", "changes")));
             assert.equal(fs.existsSync(path.join(tempDir, ".opow", "project.md")), false);
-            assert.equal(fs.existsSync(path.join(tempDir, ".opow", "roadmap.md")), false);
+            assert.equal(fs.existsSync(path.join(tempDir, ".opow", "epics")), false);
             assert.equal(fs.existsSync(path.join(tempDir, ".opow", "archive")), false);
             assert.equal(fs.existsSync(path.join(tempDir, ".opow", "plans")), false);
             assert.ok(fs.existsSync(path.join(tempDir, ".cline", "skills")));

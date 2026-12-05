@@ -1,15 +1,15 @@
 ---
-description: Initialize project context (.opow/project.md) and roadmap (.opow/roadmap.md) for greenfield or existing projects.
+description: Initialize project context (.opow/project.md) and optional initial epic (.opow/epics/v1-mvp.md) for greenfield or existing projects.
 ---
 
 # Init Workflow (/opow-init)
 
-**Purpose**: Establish Day-0 project context (`.opow/project.md`) and milestone roadmap (`.opow/roadmap.md`) so downstream `/opow-spec` runs start with accurate stack, rules, and scope without redundant discovery.
+**Purpose**: Establish Day-0 project context (`.opow/project.md`) and optionally an initial MVP epic (`.opow/epics/v1-mvp.md`) so downstream `/opow-spec` runs start with accurate stack, rules, and scope without redundant discovery.
 
 ## Steps
 
 1. **Detect & Guard**:
-   - Check if `.opow/project.md` or `.opow/roadmap.md` already exists. If found, ask the user before overwriting:
+   - Check if `.opow/project.md` (or `.opow/epics/v1-mvp.md`) already exists. If found, ask the user before overwriting:
      - **Start fresh** (replace existing files)
      - **Update specific sections** (preserve existing decisions)
      - **Cancel**
@@ -25,9 +25,10 @@ description: Initialize project context (.opow/project.md) and roadmap (.opow/ro
      3. **Tech Stack, Architecture Boundaries & Constitution**: Stack, key boundaries, coding/testing conventions, and Build/Test/Lint commands (only research stack options if the user has not decided).
 
 3. **Draft & User Review Gate**:
-   - Copy and populate `.opow/project.md` and `.opow/roadmap.md` from `.opow/templates/`.
+   - Copy and populate `.opow/project.md` from `.opow/templates/project.md`.
+   - For greenfield projects (or if the user wants an initial MVP plan), optionally create `.opow/epics/v1-mvp.md` from `.opow/templates/epic.md`.
    - Enforce a strict **< 80 lines** cap on `.opow/project.md` (bullets only; no API docs or Code Map).
-   - Present both files to the user and **wait for explicit approval** before touching any project code.
+   - Present the drafted file(s) to the user and **wait for explicit approval** before touching any project code.
 
 4. **Optional Greenfield Scaffold** *(only when repo is greenfield/empty)*:
    - Ask the user whether to scaffold a minimal project skeleton:
@@ -36,4 +37,4 @@ description: Initialize project context (.opow/project.md) and roadmap (.opow/ro
      - `git init` (if needed) + **initial commit** (prevents `git worktree` and TDD failures during the first `/opow-implement`)
 
 5. **Handoff**:
-   - Recommend running `/opow-spec <first-slug>` for the first unchecked `[ ]` milestone in `.opow/roadmap.md`.
+   - Recommend running `/opow-spec <first-slug>` (for the first unchecked `[ ]` change in `.opow/epics/v1-mvp.md` if created, or the first feature).

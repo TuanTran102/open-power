@@ -188,7 +188,7 @@ describe("workflows / slash commands", () => {
 
     it("init workflow covers guard check, Greenfield/Brownfield detection, < 80 lines cap, Review Gate, optional scaffold, and handoff", () => {
         const content = fs.readFileSync(path.join(workflowsDir, "opow-init.md"), "utf8");
-        assert.ok(content.includes(".opow/project.md") && content.includes(".opow/roadmap.md"), "opow-init.md should reference project.md and roadmap.md");
+        assert.ok(content.includes(".opow/project.md") && content.includes(".opow/epics/"), "opow-init.md should reference project.md and .opow/epics/");
         assert.ok(content.includes("Start fresh") && content.includes("Cancel"), "opow-init.md should include existing-file guard options");
         assert.ok(content.includes("Greenfield") && content.includes("Brownfield"), "opow-init.md should detect Greenfield vs Brownfield");
         assert.ok(content.includes("< 80 lines"), "opow-init.md should enforce < 80 lines cap on project.md");
@@ -197,13 +197,15 @@ describe("workflows / slash commands", () => {
         assert.ok(content.includes("/opow-spec"), "opow-init.md should hand off to /opow-spec");
     });
 
-    it("spec and archive workflows integrate project.md and roadmap.md as opt-in", () => {
+    it("spec and archive workflows integrate project.md and epic-level .opow/epics/ as opt-in", () => {
         const specContent = fs.readFileSync(path.join(workflowsDir, "opow-spec.md"), "utf8");
-        assert.ok(specContent.includes(".opow/project.md") && specContent.includes(".opow/roadmap.md"), "opow-spec.md should reference optional project.md and roadmap.md");
+        assert.ok(specContent.includes(".opow/project.md") && specContent.includes(".opow/epics/"), "opow-spec.md should reference optional project.md and .opow/epics/");
+        assert.ok(specContent.includes("Epic Mode"), "opow-spec.md should support Epic Mode decomposition");
         assert.ok(specContent.includes("Opt-in") || specContent.includes("If `.opow/project.md` exists"), "opow-spec.md should keep project.md opt-in");
 
         const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
-        assert.ok(archiveContent.includes(".opow/roadmap.md") && archiveContent.includes("[x]"), "opow-archive.md should optionally tick off completed milestones in roadmap.md");
+        assert.ok(archiveContent.includes(".opow/epics/") && archiveContent.includes("[x]"), "opow-archive.md should optionally tick off completed changes in .opow/epics/");
+        assert.ok(archiveContent.includes("delete `.opow/epics/"), "opow-archive.md should delete completed epic file when all items are done");
         assert.ok(archiveContent.includes(".opow/project.md") && archiveContent.includes("< 80 lines"), "opow-archive.md should optionally update .opow/project.md while keeping < 80 lines");
 
         const syncSpecContent = fs.readFileSync(path.join(workflowsDir, "opow-sync-spec.md"), "utf8");

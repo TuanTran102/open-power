@@ -6,6 +6,7 @@ status: proposed
 author: [Author Name or Subagent]
 domains:
   - [domain-name]
+# epic: [epic-slug]
 ---
 
 # Proposal: [Change Name]

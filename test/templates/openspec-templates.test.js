@@ -14,7 +14,7 @@ describe("templates / openspec", () => {
             "delta.spec.md",
             "living.spec.md",
             "project.md",
-            "roadmap.md",
+            "epic.md",
         ];
         for (const file of requiredFiles) {
             const filePath = path.join(templatesDir, file);
@@ -82,12 +82,13 @@ describe("templates / openspec", () => {
         assert.ok(content.includes("Build") && content.includes("Test"), "project.md should include Build and Test commands");
     });
 
-    it("roadmap.md template contains Scope Tiers (v1, Out-of-Scope) and /opow-spec milestones", () => {
-        const content = fs.readFileSync(path.join(templatesDir, "roadmap.md"), "utf8");
-        assert.match(content, /^---\n[\s\S]*?project:/, "roadmap.md missing project in YAML frontmatter");
-        assert.match(content, /updated_at:/, "roadmap.md missing updated_at in YAML frontmatter");
-        assert.ok(content.includes("v1"), "roadmap.md should include v1 scope tier");
-        assert.ok(content.includes("Out-of-Scope"), "roadmap.md should include Out-of-Scope tier");
-        assert.ok(content.includes("/opow-spec"), "roadmap.md should link milestones to /opow-spec");
+    it("epic.md template contains epic frontmatter, Goal & Scope, and /opow-spec ordered changes", () => {
+        const content = fs.readFileSync(path.join(templatesDir, "epic.md"), "utf8");
+        assert.match(content, /^---\n[\s\S]*?epic:/, "epic.md missing epic in YAML frontmatter");
+        assert.match(content, /status:\s*active/, "epic.md missing status: active in YAML frontmatter");
+        assert.match(content, /updated_at:/, "epic.md missing updated_at in YAML frontmatter");
+        assert.ok(content.includes("Goal"), "epic.md should include Goal");
+        assert.ok(content.includes("Out-of-Scope"), "epic.md should include Out-of-Scope");
+        assert.ok(content.includes("/opow-spec"), "epic.md should link changes to /opow-spec");
     });
 });
