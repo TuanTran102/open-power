@@ -164,7 +164,6 @@ describe("sync & target lifecycle", () => {
         const manifest = syncTargetSkills(TARGETS.cline, tempDir);
 
         assert.equal(manifest.target, "cline");
-        assert.ok(manifest.skills.includes("opow-using-superpowers"));
         assert.ok(manifest.skills.includes("opow-openspec-sync"));
         assert.ok(manifest.skills.includes("opow-openspec-explore"));
         assert.ok(manifest.skills.includes("opow-brainstorming"));
@@ -184,10 +183,6 @@ describe("sync & target lifecycle", () => {
         assert.ok(fs.existsSync(path.join(workflowsDir, "opow-sync-spec.md")));
         assert.ok(fs.existsSync(path.join(workflowsDir, "opow-fast.md")));
 
-        const wrapperContent = fs.readFileSync(path.join(skillsDir, "opow-using-superpowers", "SKILL.md"), "utf8");
-        assert.ok(wrapperContent.includes("name: opow-using-superpowers"));
-        assert.ok(wrapperContent.includes("Platform Adaptation: Cline"));
-
         const brainstormContent = fs.readFileSync(path.join(skillsDir, "opow-brainstorming", "SKILL.md"), "utf8");
         assert.ok(brainstormContent.includes("name: opow-brainstorming"));
 
@@ -202,7 +197,6 @@ describe("sync & target lifecycle", () => {
         const manifest = syncTargetSkills(TARGETS.antigravity, tempDir);
 
         assert.equal(manifest.target, "antigravity");
-        assert.ok(manifest.skills.includes("opow-using-superpowers"));
         assert.ok(manifest.skills.includes("opow-openspec-sync"));
         assert.ok(manifest.workflows.includes("opow-spec"));
         assert.ok(manifest.workflows.includes("opow-fast"));
@@ -218,10 +212,6 @@ describe("sync & target lifecycle", () => {
         assert.ok(fs.existsSync(manifestPath));
         assert.ok(fs.existsSync(path.join(workflowsDir, "opow-sync-spec.md")));
 
-        const wrapperContent = fs.readFileSync(path.join(skillsDir, "opow-using-superpowers", "SKILL.md"), "utf8");
-        assert.ok(wrapperContent.includes("name: opow-using-superpowers"));
-        assert.ok(wrapperContent.includes("Platform Adaptation: Antigravity"));
-
         const removed = uninstallTargetSkills(TARGETS.antigravity, tempDir);
         assert.ok(removed.skills.length > 0);
         assert.ok(!fs.existsSync(manifestPath));
@@ -233,7 +223,6 @@ describe("sync & target lifecycle", () => {
         const manifest = syncTargetSkills(TARGETS.claude, tempDir);
 
         assert.equal(manifest.target, "claude");
-        assert.ok(manifest.skills.includes("opow-using-superpowers"));
         assert.ok(manifest.skills.includes("opow-test-driven-development"));
         assert.ok(manifest.skills.includes("opow-spec-driven-development"));
         assert.ok(manifest.skills.includes("opow-openspec-sync"));
@@ -257,9 +246,6 @@ describe("sync & target lifecycle", () => {
         assert.ok(fs.existsSync(path.join(commandsDir, "opow-plan.md")));
         assert.ok(fs.existsSync(path.join(commandsDir, "opow-sync-spec.md")));
 
-        const wrapperContent = fs.readFileSync(path.join(skillsDir, "opow-using-superpowers", "SKILL.md"), "utf8");
-        assert.ok(wrapperContent.includes("Platform Adaptation: Claude Code"));
-
         const removed = uninstallTargetSkills(TARGETS.claude, tempDir);
         assert.ok(removed.skills.length > 0);
         assert.ok(!fs.existsSync(manifestPath));
@@ -271,7 +257,6 @@ describe("sync & target lifecycle", () => {
         const manifest = syncTargetSkills(TARGETS.codex, tempDir);
 
         assert.equal(manifest.target, "codex");
-        assert.ok(manifest.skills.includes("opow-using-superpowers"));
         assert.ok(manifest.skills.includes("opow-openspec-sync"));
         assert.ok(manifest.workflows.includes("opow-spec"));
         assert.ok(manifest.workflows.includes("opow-fast"));
@@ -287,9 +272,6 @@ describe("sync & target lifecycle", () => {
         assert.ok(fs.existsSync(manifestPath));
         assert.ok(fs.existsSync(path.join(workflowsDir, "opow-spec.md")));
         assert.ok(fs.existsSync(path.join(workflowsDir, "opow-sync-spec.md")));
-
-        const wrapperContent = fs.readFileSync(path.join(skillsDir, "opow-using-superpowers", "SKILL.md"), "utf8");
-        assert.ok(wrapperContent.includes("Platform Adaptation: Codex"));
 
         const removed = uninstallTargetSkills(TARGETS.codex, tempDir);
         assert.ok(removed.skills.length > 0);

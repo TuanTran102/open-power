@@ -7,6 +7,15 @@ const os = require("os");
 const { copyDir, removeDir } = require("../src/lib/sync");
 const { loadConfig } = require("../src/lib/config");
 
+const EXCLUDED_UPSTREAM_SKILLS = new Set([
+    "dispatching-parallel-agents",
+    "executing-plans",
+    "finishing-a-development-branch",
+    "receiving-code-review",
+    "using-superpowers",
+    "writing-skills",
+]);
+
 function runGit(cmd, cwd) {
     return childProcess.execSync(`git ${cmd}`, {
         cwd,
@@ -66,7 +75,7 @@ function syncUpstream(options = {}) {
 
         const skillEntries = fs
             .readdirSync(remoteSkillsDir, { withFileTypes: true })
-            .filter((e) => e.isDirectory() && !e.name.startsWith("."))
+            .filter((e) => e.isDirectory() && !e.name.startsWith(".") && !EXCLUDED_UPSTREAM_SKILLS.has(e.name))
             .map((e) => e.name);
 
         removeDir(upstreamSkillsDir);

@@ -89,7 +89,6 @@ Append `Task <N>: complete (commits <base7>..<head7>, review clean | <K> parked)
 
 ### Handoff and Lifecycle
 - **OpenSpec / OpenPower Workflows:** If executing a plan in `.opow/changes/` (e.g. `tasks.md`), do NOT remove the git worktree or merge/delete the feature branch. Keep the worktree intact and run `verification-before-completion` before `/opow-archive`.
-- **Standalone Plans:** Outside OpenSpec, use `superpowers:finishing-a-development-branch`.
 
 ## Red Flags — STOP
 

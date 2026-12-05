@@ -58,9 +58,6 @@ function status(targetArg) {
                 const marker = fs.existsSync(skillDir) ? "✓" : "✗ (missing)";
                 console.log(`   ${marker} ${skill}`);
             }
-            if (manifest.wrapperSkill) {
-                console.log(`\nPlatform wrapper: ${manifest.wrapperSkill} (${target.name} + OpenSpec integrated)`);
-            }
         } else {
             console.log(`Status: Not installed in this project.`);
         }

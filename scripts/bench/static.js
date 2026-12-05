@@ -5,7 +5,6 @@ const ASSET_CATEGORIES = [
     "workflows",
     "openspec_skills",
     "upstream_skills",
-    "wrappers",
     "templates",
     "rules",
 ];
@@ -14,7 +13,6 @@ const CATEGORY_MATCHERS = [
     { category: "workflows", regex: /^src\/templates\/workflows\/([^/]+)\.md$/ },
     { category: "openspec_skills", regex: /^src\/skills\/openspec\/([^/]+)\/SKILL\.md$/ },
     { category: "upstream_skills", regex: /^src\/skills\/upstream\/([^/]+)\/SKILL\.md$/ },
-    { category: "wrappers", regex: /^src\/wrapper\/([^/]+)\/using-superpowers\/SKILL\.md$/ },
     { category: "templates", regex: /^src\/templates\/openspec\/templates\/([^/]+)\.(md|json)$/ },
     { category: "rules", regex: /^src\/rules\/([^/]+)\.md$/ },
 ];

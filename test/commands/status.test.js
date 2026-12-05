@@ -55,7 +55,6 @@ describe("commands / status", () => {
         try {
             status("claude");
             assert.ok(logs.some((l) => l.includes("Target: Claude Code")));
-            assert.ok(logs.some((l) => l.includes("Platform wrapper: opow-using-superpowers")));
             assert.ok(logs.some((l) => l.includes("✗ (missing) /opow-spec")));
             assert.ok(logs.some((l) => l.includes("✗ (missing) opow-test-driven-development")));
         } finally {

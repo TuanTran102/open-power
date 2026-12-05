@@ -73,20 +73,6 @@ describe("skills / content validation", () => {
         assert.ok(content.includes("OpenSpec") || content.includes(".opow"), "subagent-driven-development should reference OpenSpec/.opow");
     });
 
-    it("validates executing-plans runs verification before /opow-archive for OpenSpec plans", () => {
-        const skillPath = path.join(__dirname, "../../src/skills/upstream/executing-plans/SKILL.md");
-        const content = fs.readFileSync(skillPath, "utf8");
-        assert.ok(content.includes("verification-before-completion") && content.includes("/opow-archive"), "executing-plans should reference verification-before-completion and /opow-archive");
-        assert.ok(content.includes("OpenSpec") || content.includes(".opow"), "executing-plans should reference OpenSpec/.opow");
-    });
-
-    it("validates finishing-a-development-branch references OpenSpec /opow-archive deferral", () => {
-        const skillPath = path.join(__dirname, "../../src/skills/upstream/finishing-a-development-branch/SKILL.md");
-        const content = fs.readFileSync(skillPath, "utf8");
-        assert.ok(content.includes("/opow-archive"), "finishing-a-development-branch should reference /opow-archive");
-        assert.ok(content.includes("OpenSpec") || content.includes(".opow"), "finishing-a-development-branch should reference OpenSpec/.opow");
-    });
-
     it("validates openspec-explore selectively loads .opow/specs/ and Key Files before grepping code", () => {
         const skillPath = path.join(__dirname, "../../src/skills/openspec/openspec-explore/SKILL.md");
         const content = fs.readFileSync(skillPath, "utf8");

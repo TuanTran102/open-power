@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const { loadConfig } = require("./config");
 
 const SKILL_PREFIX = "opow-";
 
@@ -141,14 +140,12 @@ function syncOpenSpec(projectDir = process.cwd()) {
  * @returns {object} manifest
  */
 function syncTargetSkills(target, projectDir = process.cwd()) {
-    const config = loadConfig();
     const upstreamDir = getUpstreamSkillsDir();
     const openspecDir = getOpenSpecSkillsDir();
     const workflowsSourceDir = getWorkflowsSourceDir();
     const targetSkillsDir = target.getSkillsDir(projectDir);
     const targetWorkflowsDir = target.getWorkflowsDir(projectDir);
     const manifestPath = target.getManifestPath(projectDir);
-    const wrapperDir = target.getWrapperDir();
     const previousManifest = readManifest(manifestPath);
 
     if (!fs.existsSync(upstreamDir)) {
@@ -189,15 +186,7 @@ function syncTargetSkills(target, projectDir = process.cwd()) {
         }
     }
 
-    // 3. Override using-superpowers with target wrapper if exists (prefixed with opow-)
-    const installedWrapperName = toPrefixedSkillName(config.wrapperSkillName);
-    if (fs.existsSync(wrapperDir)) {
-        const destDir = path.join(targetSkillsDir, installedWrapperName);
-        copyDir(wrapperDir, destDir);
-        rewriteSkillFrontmatterName(destDir, installedWrapperName);
-    }
-
-    // 4. Sync slash command workflows into target platform's workflows directory
+    // 3. Sync slash command workflows into target platform's workflows directory
     const installedWorkflows = [];
     if (fs.existsSync(workflowsSourceDir)) {
         fs.mkdirSync(targetWorkflowsDir, { recursive: true });
@@ -217,9 +206,8 @@ function syncTargetSkills(target, projectDir = process.cwd()) {
 
     // Record manifest
     const allInstalledSkills = [
-        ...installedUpstream.filter((s) => s !== installedWrapperName),
-        ...installedOpenSpec.filter((s) => s !== installedWrapperName),
-        installedWrapperName,
+        ...installedUpstream,
+        ...installedOpenSpec,
     ];
     const uniqueSkills = Array.from(new Set(allInstalledSkills));
 
@@ -252,7 +240,6 @@ function syncTargetSkills(target, projectDir = process.cwd()) {
         sourceCommit: getUpstreamCommit(),
         skills: uniqueSkills,
         workflows: installedWorkflows,
-        wrapperSkill: installedWrapperName,
         openspec: true,
     };
     writeManifest(manifestPath, manifest);

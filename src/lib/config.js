@@ -11,9 +11,6 @@ const LEGACY_CLI_ROOT = path.join(HOME, ".superpowers-cline");
 // Upstream source of the Superpowers skills
 const DEFAULT_SOURCE_URL = "https://github.com/obra/superpowers.git";
 
-// The wrapper skill we manage ourselves (overrides upstream's using-superpowers)
-const WRAPPER_SKILL_NAME = "using-superpowers";
-
 function getActiveCliRoot() {
     if (!fs.existsSync(CLI_ROOT) && fs.existsSync(LEGACY_CLI_ROOT)) {
         return LEGACY_CLI_ROOT;
@@ -32,7 +29,6 @@ function getRepoDir() {
 function getDefaultConfig() {
     return {
         sourceUrl: DEFAULT_SOURCE_URL,
-        wrapperSkillName: WRAPPER_SKILL_NAME,
     };
 }
 
@@ -62,7 +58,6 @@ module.exports = {
     CLI_ROOT,
     LEGACY_CLI_ROOT,
     DEFAULT_SOURCE_URL,
-    WRAPPER_SKILL_NAME,
     getActiveCliRoot,
     getConfigPath,
     getRepoDir,

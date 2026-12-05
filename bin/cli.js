@@ -19,10 +19,10 @@ Commands:
   help                  Show this help
 
 Targets:
-  cline                 Install into .cline/skills/ (with Cline-optimized wrapper)
-  antigravity, agy      Install into .agent/skills/ (with Antigravity-optimized wrapper)
-  claude, cc            Install into .claude/skills/ (with Claude Code-optimized wrapper)
-  codex, cdx            Install into .codex/skills/ (with Codex-optimized wrapper)
+  cline                 Install into .cline/skills/
+  antigravity, agy      Install into .agent/skills/
+  claude, cc            Install into .claude/skills/
+  codex, cdx            Install into .codex/skills/
   all                   Install into all 4 platform directories
 
 Options:

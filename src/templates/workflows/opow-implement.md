@@ -54,6 +54,5 @@ description: Execute the implementation plan using strict TDD and Subagents, the
 
 7. **Handoff to Archive (DO NOT CLOSE WORKTREE)**:
    - **CRITICAL**: DO NOT merge branches, delete, or clean up `.worktrees/<change-name>`.
-   - **CRITICAL**: DO NOT invoke `opow-finishing-a-development-branch`. Worktrees are managed solely by `/opow-archive`.
    - Keep the worktree intact for user review/UAT and inform the user that implementation and verification are complete and ready for `/opow-archive`.
 

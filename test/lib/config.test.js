@@ -6,7 +6,6 @@ const {
     CLI_ROOT,
     LEGACY_CLI_ROOT,
     DEFAULT_SOURCE_URL,
-    WRAPPER_SKILL_NAME,
     getActiveCliRoot,
     getDefaultConfig,
     loadConfig,
@@ -19,7 +18,6 @@ describe("config", () => {
     it("provides default config values", () => {
         const defaults = getDefaultConfig();
         assert.equal(defaults.sourceUrl, DEFAULT_SOURCE_URL);
-        assert.equal(defaults.wrapperSkillName, WRAPPER_SKILL_NAME);
     });
 
     it("resolves getActiveCliRoot across existence combinations", () => {
@@ -47,7 +45,6 @@ describe("config", () => {
             fs.existsSync = () => false;
             const config = loadConfig();
             assert.equal(config.sourceUrl, DEFAULT_SOURCE_URL);
-            assert.equal(config.wrapperSkillName, WRAPPER_SKILL_NAME);
             assert.ok(typeof getConfigPath() === "string");
             assert.ok(typeof getRepoDir() === "string");
         } finally {
@@ -64,7 +61,6 @@ describe("config", () => {
             const config = loadConfig();
             assert.equal(config.sourceUrl, "https://custom.repo.git");
             assert.equal(config.customKey, "customValue");
-            assert.equal(config.wrapperSkillName, WRAPPER_SKILL_NAME);
         } finally {
             fs.existsSync = origExistsSync;
             fs.readFileSync = origReadFileSync;
@@ -79,7 +75,6 @@ describe("config", () => {
             fs.readFileSync = () => "{ invalid json";
             const config = loadConfig();
             assert.equal(config.sourceUrl, DEFAULT_SOURCE_URL);
-            assert.equal(config.wrapperSkillName, WRAPPER_SKILL_NAME);
         } finally {
             fs.existsSync = origExistsSync;
             fs.readFileSync = origReadFileSync;
@@ -102,7 +97,7 @@ describe("config", () => {
                 writtenContent = content;
             };
 
-            const sampleConfig = { sourceUrl: "https://test.git", wrapperSkillName: "using-superpowers" };
+            const sampleConfig = { sourceUrl: "https://test.git" };
             saveConfig(sampleConfig);
 
             assert.equal(mkdirPath, getActiveCliRoot());
