@@ -19,6 +19,7 @@ status: proposed
 
 ## 3. Affected Files & Context Manifest
 *(Pre-discovered during exploration to ground downstream /plan and /implement without exploratory search)*
+- **Affected Packages** *(monorepo, optional)*: `[pkg-a, pkg-b]` - Packages impacted by this change (with scoped test commands from `.opow/project.md`).
 - **Target Files to Modify**: `[path/to/existing/file]` - Core logic modifications.
 - **Target Files to Create**: `[path/to/new/file]` - New interfaces, modules, or services.
 - **Reference / Dependency Files**: `[path/to/dep]` - Relevant context, contracts, schemas.

@@ -29,7 +29,11 @@ status: active
 - **Commands**:
   - **Build**: `[build command]`
   - **Test**: `[test command]`
+  - **Affected Test** *(monorepo, optional)*: `[e.g., pnpm --filter ... test / turbo test --filter=...]`
   - **Lint**: `[lint command]`
 
 ## 4. Domain Glossary (Optional — Lazy)
 - **[Term]**: [Canonical meaning; add only when domain terms crystallize or conflict]
+
+## 5. Workspaces / Packages (Optional — Monorepo Only)
+- `<pkg>`: `<path>` — Test: `<scoped test cmd>`

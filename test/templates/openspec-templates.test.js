@@ -93,4 +93,20 @@ describe("templates / openspec", () => {
         assert.ok(content.includes("Out-of-Scope"), "epic.md should include Out-of-Scope");
         assert.ok(content.includes("/opow-spec"), "epic.md should link changes to /opow-spec");
     });
+
+    it("project.md, design.md, and tasks.md templates support optional monorepo workspace & scoped verification", () => {
+        const projectContent = fs.readFileSync(path.join(templatesDir, "project.md"), "utf8");
+        assert.ok(projectContent.includes("Workspaces / Packages"), "project.md should include optional Workspaces / Packages section");
+        assert.ok(projectContent.includes("Affected Test"), "project.md should include optional Affected Test command");
+        assert.ok(projectContent.includes("< 80 lines"), "project.md should preserve < 80 lines budget cap");
+
+        const designContent = fs.readFileSync(path.join(templatesDir, "design.md"), "utf8");
+        assert.ok(designContent.includes("Affected Packages"), "design.md should include optional Affected Packages in Context Manifest");
+
+        const tasksContent = fs.readFileSync(path.join(templatesDir, "tasks.md"), "utf8");
+        assert.ok(
+            tasksContent.includes("affected-package") || tasksContent.includes("package-scoped"),
+            "tasks.md should document package-scoped / affected-package test guidance"
+        );
+    });
 });
