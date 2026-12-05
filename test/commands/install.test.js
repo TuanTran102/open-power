@@ -33,6 +33,7 @@ describe("commands / install", () => {
             assert.ok(logs.some((l) => l.includes("/opow-init")));
             assert.ok(logs.some((l) => l.includes("/opow-sync-spec")));
             assert.ok(logs.some((l) => l.includes("/opow-fast")));
+            assert.ok(logs.some((l) => l.includes("/opow-retro")));
             assert.ok(!logs.some((l) => l.includes("/fix")));
             assert.ok(fs.existsSync(path.join(tempDir, ".opow", "specs")));
             assert.ok(fs.existsSync(path.join(tempDir, ".opow", "changes")));

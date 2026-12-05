@@ -49,6 +49,7 @@ describe("templates / openspec", () => {
         assert.ok(content.includes("[target/file]") || content.includes("[Target File]") || content.includes("Test: [test/file]"), "tasks.md should mandate target and test file syntax");
         assert.ok(content.includes("plan_status:"), "tasks.md should include plan_status frontmatter");
         assert.ok(content.includes("AC:"), "tasks.md should include AC mapping");
+        assert.ok(content.includes("Blocked by:"), "tasks.md should include Blocked by dependency metadata");
     });
 
     it("templates contain standardized YAML frontmatter metadata", () => {
@@ -80,6 +81,7 @@ describe("templates / openspec", () => {
         assert.ok(content.includes("Tech Stack"), "project.md should include Tech Stack section");
         assert.ok(content.includes("Engineering Constitution"), "project.md should include Engineering Constitution section");
         assert.ok(content.includes("Build") && content.includes("Test"), "project.md should include Build and Test commands");
+        assert.ok(content.includes("Domain Glossary"), "project.md should include optional Domain Glossary section");
     });
 
     it("epic.md template contains epic frontmatter, Goal & Scope, and /opow-spec ordered changes", () => {

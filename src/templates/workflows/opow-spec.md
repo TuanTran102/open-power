@@ -21,11 +21,14 @@ description: Author a structured OpenSpec change proposal (proposal.md, design.m
      - **Large specs (>200 lines)**: Read the top ~80 lines (Overview + `Key Files / Code Map`) first, then grep headings/keywords (`### Requirement:`, `### Capability:`) and read ONLY matching line ranges relevant to the feature (skip unrelated capabilities).
      - Use existing capabilities, contracts, and `Key Files / Code Map` as the authoritative baseline for `MODIFIED`/`REMOVED` delta requirements and to jump straight to target files instead of broad repo grepping.
    - **Audit Codebase**: Verify current code starting from `Key Files / Code Map` (using targeted searches only for unmapped/new areas), trace existing control flows, schemas, APIs, identify affected files/modules or potential breaking changes, and note any spec drift discovered. Record concrete file paths and test paths.
-   - **Product Intent & Edge Cases**: Discuss requirements, constraints, and scope with the user.
+   - **Frontier Grilling & Fact/Decision Split**:
+     - **Fact vs Decision**: Resolve codebase *facts* autonomously via `opow-openspec-explore` or subagent lookups; only ask the user *decisions*.
+     - **Frontier Rounds**: Group all currently unblocked decisions (the *frontier* of the design tree) into numbered rounds (`Q1`, `Q2`, ...), each with a `➡️ Recommended:` answer phrased so "yes" accepts it. Wait for user answers before advancing dependent questions.
+     - **Domain Glossary (Lazy)**: When key domain terms crystallize or conflict with `.opow/project.md`, challenge ambiguous/conflicting terminology and update the optional `## 4. Domain Glossary` section in `.opow/project.md` (keeping `< 80 lines`).
 
 2. **Initialize Change Workspace**:
    - Create `.opow/changes/YYYYMMDDHHmmss-<slug>/` (using current timestamp `YYYYMMDDHHmmss` and short descriptive slug, e.g. `20260901143000-auth-feature`) with subfolder `specs/`.
-   - Copy and populate standard templates from `.opow/templates/` with YAML frontmatter (`change_id`, `created_at`, `status`):
+   - **OpenSpec Artifacts**: Populate templates from `.opow/templates/` with YAML frontmatter (`change_id`, `created_at`, `status`):
      - `proposal.md`: Why, Motivation, Scope, Non-Goals. If this change belongs to an active epic in `.opow/epics/`, include `epic: <epic-slug>` in YAML frontmatter.
      - `design.md`: Architecture overview, codebase audit findings, and technical decisions. Populate `## 3. Affected Files & Context Manifest` with concrete file paths discovered during exploration (target files to modify/create, reference files, test files) to eliminate redundant exploration downstream.
      - `tasks.md`: Trackable checklist of implementation steps. Every task item MUST link directly to concrete target files `[target/file]` and corresponding test files `Test: [test/file]` to establish bounded execution (enriched in-place into an atomic TDD plan during `/opow-plan`).

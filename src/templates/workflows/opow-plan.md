@@ -12,11 +12,12 @@ description: Transform an approved OpenSpec change into an actionable, atomic TD
    - Locate and read `.opow/changes/YYYYMMDDHHmmss-<slug>/proposal.md`, `design.md`, `tasks.md`, and `specs/*.spec.md`.
    - Verify that all Acceptance Criteria and Delta Requirements are complete.
 
-2. **Enrich `tasks.md` In-Place into Atomic TDD Plan**:
+2. **Enrich `tasks.md` In-Place into Atomic TDD Task Graph**:
    - Invoke `opow-writing-plans`.
-   - Enrich `.opow/changes/YYYYMMDDHHmmss-<slug>/tasks.md` **in-place** into an atomic TDD implementation plan (do NOT create a separate `.opow/plans/` file).
+   - Enrich `.opow/changes/YYYYMMDDHHmmss-<slug>/tasks.md` **in-place** into an atomic TDD plan (do NOT create a separate `.opow/plans/` file).
    - Inherit explicit file links and concrete file paths from `design.md` and `tasks.md` directly into atomic implementation steps without redundant repo grepping.
    - Map every task 1:1 to specific Acceptance Criteria (`AC:`) from the Delta Specs, including target test paths, test commands, and Red-Green-Refactor steps.
+   - Declare `Blocked by:` dependencies on every task (`None` if immediately ready) so independent tasks form a parallelizable **frontier** during `/opow-implement`.
    - Set `plan_status: ready` in `tasks.md` YAML frontmatter.
 
 3. **Plan TDD Test Strategy**:

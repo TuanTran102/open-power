@@ -22,8 +22,8 @@ description: Execute the implementation plan using strict TDD and Subagents, the
    - **CRITICAL CONSTRAINT**: ALL subsequent file edits, tool calls, and test executions MUST target the `.worktrees/<change-name>/` directory. NEVER touch the root workspace during implementation.
    - Run baseline tests inside `.worktrees/<change-name>/` to verify clean state before proceeding.
 
-2. **Pick the Next Task**:
-   - Select the next unchecked item from `.opow/changes/<change-name>/tasks.md`.
+2. **Pick Next Frontier Tasks (Task Graph)**:
+   - Read `.opow/changes/<change-name>/tasks.md` and select from the **frontier**: all unchecked `- [ ]` tasks whose `Blocked by` dependencies are all checked `[x]` (or `None`).
 
 3. **TDD Cycle (Red - Green - Refactor)**:
    - Invoke `opow-test-driven-development` inside the isolated worktree.
@@ -33,12 +33,12 @@ description: Execute the implementation plan using strict TDD and Subagents, the
    - **Commit**: Commit changes using the spec timestamp prefix: `git commit -m "[<timestamp>] <type>: <message>"` (e.g. `[20260902171500] feat: handle restart focus`).
 
 4. **Bounded Subagent Delegation (Optional — Lazy-Load)**:
-   - **Lazy-load only**: Do NOT read or invoke `opow-subagent-driven-development` upfront when executing small or sequential tasks directly; invoke it **only when** dispatching 2+ independent tasks to subagents.
-   - **Bounded Context Handoff**: When delegating to a subagent, the prompt MUST provide:
+   - **Lazy-load only**: Load `opow-subagent-driven-development` **only when** dispatching 2+ independent tasks across the ready **frontier** in parallel; execute single or sequential tasks directly (do NOT load it upfront).
+   - **Context Pointers Handoff**: Keep subagent prompts sparse using **context pointers** (paths rather than duplicated prose):
      1. Exact target file path(s) to modify or create.
      2. Exact test file path(s) and specific test command.
-     3. The exact delta acceptance criteria and requirements to implement.
-   - **Prohibit Unconstrained Exploration**: Subagents are strictly forbidden from running unconstrained repo searches or repo grepping across the entire workspace; they MUST operate strictly within the provided target files and test files.
+     3. Pointer to the `tasks.md` item ID and `.opow/changes/<change-name>/specs/*.spec.md` scenario(s).
+   - **Bounded Scope**: Operate strictly within the provided target files and test files; forbid unconstrained repo searching or grepping across the workspace.
    - Ensure commit messages adhere to the `[<timestamp>]` prefix.
 
 5. **Task Completion**:
@@ -50,6 +50,12 @@ description: Execute the implementation plan using strict TDD and Subagents, the
      - Invoke `opow-verification-before-completion`.
      - Open `.opow/changes/<change-name>/specs/*.spec.md`.
      - Walk through every single scenario (*Given - When - Then*) in the `ADDED` and `MODIFIED` sections.
+   - **Two-Axis Parallel Code Review (Fresh Context)**:
+     - Compute `git diff main...HEAD` (plus untracked files via `git ls-files --others --exclude-standard`) inside `.worktrees/<change-name>/`.
+     - Spawn **2 parallel subagents with fresh context windows** so neither pollutes the other or inherits implementer bias:
+       1. **Spec Reviewer**: Compare the diff against `.opow/changes/<change-name>/specs/*.spec.md`. Report missing/partial requirements, scope creep (unrequested behavior), and misimplemented behavior, quoting spec lines.
+       2. **Standards Reviewer**: Compare the diff against repo standards (`AGENTS.md`, `CODING_STANDARDS.md`, `.opow/project.md` if present) plus the **Fowler smell baseline** (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Repo standards override the baseline; smells are judgement calls; skip what tooling already enforces.
+     - Present `## Spec` and `## Standards` reports separately without merging or reranking. Resolve confirmed findings and re-run the full test suite before handoff.
    - **Verify Living Spec Ready**: Confirm all delta requirements are implemented and ready to merge into `.opow/specs/`.
 
 7. **Handoff to Archive (DO NOT CLOSE WORKTREE)**:

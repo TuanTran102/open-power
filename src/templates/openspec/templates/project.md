@@ -30,3 +30,6 @@ status: active
   - **Build**: `[build command]`
   - **Test**: `[test command]`
   - **Lint**: `[lint command]`
+
+## 4. Domain Glossary (Optional — Lazy)
+- **[Term]**: [Canonical meaning; add only when domain terms crystallize or conflict]

@@ -6,7 +6,7 @@ const path = require("path");
 describe("workflows / slash commands", () => {
     const workflowsDir = path.join(__dirname, "../../src/templates/workflows");
 
-    it("contains all 8 standard opow-prefixed workflows", () => {
+    it("contains all 9 standard opow-prefixed workflows", () => {
         const requiredWorkflows = [
             "opow-init.md",
             "opow-explore.md",
@@ -16,6 +16,7 @@ describe("workflows / slash commands", () => {
             "opow-archive.md",
             "opow-fast.md",
             "opow-sync-spec.md",
+            "opow-retro.md",
         ];
         for (const wf of requiredWorkflows) {
             const wfPath = path.join(workflowsDir, wf);
@@ -210,6 +211,37 @@ describe("workflows / slash commands", () => {
 
         const syncSpecContent = fs.readFileSync(path.join(workflowsDir, "opow-sync-spec.md"), "utf8");
         assert.ok(syncSpecContent.includes(".opow/project.md") && syncSpecContent.includes("< 80 lines"), "opow-sync-spec.md should optionally update .opow/project.md while keeping < 80 lines");
+    });
+
+    it("implement workflow includes Two-Axis Parallel Code Review and frontier task-graph execution", () => {
+        const content = fs.readFileSync(path.join(workflowsDir, "opow-implement.md"), "utf8");
+        assert.ok(content.includes("Spec Reviewer") && content.includes("Standards Reviewer"), "opow-implement.md should define Spec Reviewer and Standards Reviewer");
+        assert.ok(content.includes("Fowler smell baseline"), "opow-implement.md should include Fowler smell baseline");
+        assert.ok(content.includes("frontier") && content.includes("Blocked by"), "opow-implement.md should support frontier task-graph execution");
+        assert.ok(content.includes("context pointers"), "opow-implement.md should use context pointers for subagents");
+    });
+
+    it("spec workflow includes Frontier Grilling, Fact vs Decision split, and lazy Domain Glossary", () => {
+        const content = fs.readFileSync(path.join(workflowsDir, "opow-spec.md"), "utf8");
+        assert.ok(content.includes("Frontier Grilling") && content.includes("Recommended:"), "opow-spec.md should guide Frontier Grilling with Recommended answers");
+        assert.ok(content.includes("Fact vs Decision"), "opow-spec.md should separate codebase facts from user decisions");
+        assert.ok(content.includes("Domain Glossary"), "opow-spec.md should support lazy Domain Glossary updates");
+    });
+
+    it("plan workflow declares Blocked by dependencies for frontier concurrency", () => {
+        const content = fs.readFileSync(path.join(workflowsDir, "opow-plan.md"), "utf8");
+        assert.ok(content.includes("Blocked by:") && content.includes("frontier"), "opow-plan.md should declare Blocked by dependencies for frontier execution");
+    });
+
+    it("retro workflow is optional after any phase and covers all 5 improvement axes", () => {
+        const content = fs.readFileSync(path.join(workflowsDir, "opow-retro.md"), "utf8");
+        assert.match(content, /^---\ndescription:/, "opow-retro.md should have description frontmatter");
+        assert.ok(content.includes("Navigation"), "opow-retro.md should cover Navigation");
+        assert.ok(content.includes("Automated checks"), "opow-retro.md should cover Automated checks");
+        assert.ok(content.includes("Coding standards"), "opow-retro.md should cover Coding standards");
+        assert.ok(content.includes("Context bloat"), "opow-retro.md should cover Context bloat");
+        assert.ok(content.includes("Information access"), "opow-retro.md should cover Information access");
+        assert.ok(content.includes("/opow-spec") && content.includes("/opow-archive"), "opow-retro.md should note it runs after any phase");
     });
 });
 

@@ -140,19 +140,20 @@ opow uninstall -a
   │                                                   │
   └─────────────────── /opow-sync-spec ───────────────┘
 
-(Optional standalone spike/probe: /opow-explore | Fast-track bugfix <3 files: /opow-fast)
+(Optional standalone spike/probe: /opow-explore | Fast-track bugfix <3 files: /opow-fast | Session retro: /opow-retro)
 ```
 
 | Slash Command | Purpose | Underlying Skills |
 |---|---|---|
 | **`/opow-init`** *(Optional Day 0)* | Bootstrap `.opow/project.md` (< 80 lines: Vision, Tech Stack, Constitution) and optional initial epic `.opow/epics/v1-mvp.md` with optional greenfield scaffold | `opow-brainstorming` |
-| **`/opow-spec [name]`** | Selectively load `.opow/specs/<domain>/spec.md`, audit codebase (`opow-openspec-explore`), decompose large epics into `.opow/epics/<epic-slug>.md` (Epic Mode), or create `.opow/changes/<name>/` (`proposal`, `design`, `tasks`, delta `specs/`) | `opow-brainstorming`, `opow-openspec-explore`, `opow-spec-driven-development` |
-| **`/opow-plan [name]`** | Enrich `.opow/changes/<name>/tasks.md` in-place into an atomic TDD implementation plan | `opow-writing-plans` |
-| **`/opow-implement`** | Set up isolated workspace (`.worktrees/<name>`), execute tasks with strict TDD & Subagents, and verify 100% of Delta Acceptance Criteria & tests | `opow-using-git-worktrees`, `opow-test-driven-development`, `opow-subagent-driven-development`, `opow-verification-before-completion` |
+| **`/opow-spec [name]`** | Selectively load `.opow/specs/<domain>/spec.md`, audit codebase (`opow-openspec-explore`), run Frontier Grilling, decompose large epics into `.opow/epics/<epic-slug>.md` (Epic Mode), or create `.opow/changes/<name>/` (`proposal`, `design`, `tasks`, delta `specs/`) | `opow-brainstorming`, `opow-openspec-explore`, `opow-spec-driven-development` |
+| **`/opow-plan [name]`** | Enrich `.opow/changes/<name>/tasks.md` in-place into an atomic TDD task graph (`Blocked by`) | `opow-writing-plans` |
+| **`/opow-implement`** | Set up isolated workspace (`.worktrees/<name>`), execute ready frontier tasks with strict TDD & Subagents, and run tests, Delta AC check, and Two-Axis Parallel Review | `opow-using-git-worktrees`, `opow-test-driven-development`, `opow-subagent-driven-development`, `opow-verification-before-completion` |
 | **`/opow-archive`** | Merge delta specs & sync `Key Files / Code Map` into Living Specs (`.opow/specs/`), merge code into main, clean up worktree, delete completed change folder, and tick/clean up `.opow/epics/<epic-slug>.md` | `opow-spec-driven-development` |
 | **`/opow-fast`** *(Fast-Track)* | Fast-track bugfixes and small changes (<3 source files) using systematic debugging, TDD, and minimal delta tracking without `proposal.md`/`design.md` | `opow-systematic-debugging`, `opow-test-driven-development`, `opow-verification-before-completion` |
 | **`/opow-explore`** *(Optional)* | Standalone fast spike to audit codebase, dependencies, and evaluate feasibility without scaffolding files | `opow-openspec-explore` |
 | **`/opow-sync-spec`** | Audit code drift or Git diff and reverse-sync into OpenSpec living specs or proposals | `opow-openspec-sync` |
+| **`/opow-retro`** *(Optional)* | Conduct a session retrospective after any phase to improve navigation pointers, automated checks, coding standards, and context economy | — |
 
 *(All installed skills and workflow slash commands are prefixed with `opow-` to prevent collisions with skills/commands from other workflows.)*
 
