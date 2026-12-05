@@ -18,7 +18,7 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
    - Read `design.md` (specifically `## 3. Affected Files & Context Manifest`) to collect finalized source and test file paths.
 
 2. **Merge into Living Specs (`.opow/specs/`)**:
-   - For each modified domain, update or create `.opow/specs/<domain>/spec.md`:
+   - For each modified domain, update or create `.opow/specs/<domain>/spec.md` (or nested monorepo `.opow/specs/<package>/<domain>/spec.md`):
      - Apply `ADDED` requirements to the living spec.
      - Update `MODIFIED` requirements in the living spec.
      - Deprecate or remove `REMOVED` requirements from the living spec.
@@ -35,7 +35,7 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
      git checkout main
      git merge feat/<change-id>
      ```
-   - Verify tests pass on `main`.
+   - Verify affected-package tests (from `tasks.md` / `.opow/project.md` `Affected Test`, falling back to full test suite for single-package repos) pass on `main`.
    - Remove the isolated worktree and delete the feature branch:
      ```bash
      git worktree remove .worktrees/<change-id>

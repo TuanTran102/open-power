@@ -15,7 +15,7 @@ description: Fast-track bugfixes and small changes (<3 files) using opow-systema
 
 1. **Diagnose & Ground (`opow-systematic-debugging`)**:
    - Invoke `opow-systematic-debugging` to reproduce the issue and isolate the root cause.
-   - If a matching domain spec exists under `.opow/specs/`, read only its `Key Files / Code Map` and relevant requirement section to confirm expected behavior.
+   - If a matching domain spec exists under `.opow/specs/` (flat `<domain>/spec.md` or nested monorepo `<package>/<domain>/spec.md`), read only its `Key Files / Code Map` and relevant requirement section to confirm expected behavior.
    - Confirm the fix touches < 3 source files; otherwise escalate to `/opow-spec`.
 
 2. **Minimal Delta Tracking (No `proposal.md` / `design.md`)**:
@@ -30,6 +30,6 @@ description: Fast-track bugfixes and small changes (<3 files) using opow-systema
      - **Refactor**: Clean up while keeping all tests green.
 
 4. **Verify & Finalize (`opow-verification-before-completion`)**:
-   - Invoke `opow-verification-before-completion` and run the relevant/full automated test suite (100% pass).
+   - Invoke `opow-verification-before-completion` and run the relevant/affected-package (or full) automated test suite (100% pass).
    - Commit with `[<timestamp>] fix: <description>` (if using a change ID) or `fix: <description>`.
-   - If a minimal delta spec was created, merge it into `.opow/specs/<domain>/spec.md` and remove the temporary folder `.opow/changes/YYYYMMDDHHmmss-fast-<slug>/`.
+   - If a minimal delta spec was created, merge it into `.opow/specs/<domain>/spec.md` (or `.opow/specs/<package>/<domain>/spec.md` in monorepos) and remove the temporary folder `.opow/changes/YYYYMMDDHHmmss-fast-<slug>/`.

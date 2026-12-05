@@ -12,7 +12,7 @@ description: Optional lightweight investigation to audit codebase, evaluate tech
    - Activate `opow-openspec-explore`.
 
 2. **Investigate Codebase & Run Spikes**:
-   - Check `.opow/specs/` first (selective & progressive): list domain folders and open ONLY the relevant `.opow/specs/<domain>/spec.md`. Read the top overview and `Key Files / Code Map` (~80 lines) first; for large specs (>200 lines), grep `### Requirement:` / `### Capability:` or feature keywords and read ONLY matching line ranges rather than loading the entire file upfront.
+   - Check `.opow/specs/` first (selective & progressive): list domain folders (flat `.opow/specs/<domain>/spec.md` or nested monorepo `.opow/specs/<package>/<domain>/spec.md`) and open ONLY the relevant spec file. Read the top overview and `Key Files / Code Map` (~80 lines) first; for large specs (>200 lines), grep `### Requirement:` / `### Capability:` or feature keywords and read ONLY matching line ranges rather than loading the entire file upfront.
    - Trace existing control flows, schemas, and API contracts.
    - Identify which files/services would be affected by the requested feature.
    - Check for potential breaking changes or technical constraints.

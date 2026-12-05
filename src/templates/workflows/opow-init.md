@@ -14,7 +14,7 @@ description: Initialize project context (.opow/project.md) and optional initial 
      - **Update specific sections** (preserve existing decisions)
      - **Cancel**
    - Auto-detect project mode:
-     - **Brownfield** (existing codebase): Inspect manifest/config files (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, etc.) to pre-fill Tech Stack and Build/Test/Lint commands instead of re-asking.
+     - **Brownfield** (existing codebase): Inspect manifest/config files (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, etc.) to pre-fill Tech Stack and Build/Test/Lint commands instead of re-asking. Also check for monorepo workspace manifests (`pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `package.json` `"workspaces"`, `Cargo.toml` `[workspace]`, `go.work`) to pre-fill optional `Workspaces / Packages` and `Affected Test` in `.opow/project.md` (still keeping `< 80 lines`).
      - **Greenfield** (empty/new repo): Note that repository scaffolding may be needed in Step 4.
 
 2. **Focused Discovery**:

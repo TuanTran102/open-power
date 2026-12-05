@@ -243,6 +243,51 @@ describe("workflows / slash commands", () => {
         assert.ok(content.includes("Information access"), "opow-retro.md should cover Information access");
         assert.ok(content.includes("/opow-spec") && content.includes("/opow-archive"), "opow-retro.md should note it runs after any phase");
     });
+
+    it("workflows support monorepo nested specs, workspace detection, affected-package verification, and package-local standards", () => {
+        const initContent = fs.readFileSync(path.join(workflowsDir, "opow-init.md"), "utf8");
+        assert.ok(
+            initContent.includes("pnpm-workspace.yaml") && initContent.includes("turbo.json") && initContent.includes("nx.json") && initContent.includes("go.work"),
+            "opow-init.md should detect monorepo workspace manifests"
+        );
+        assert.ok(
+            initContent.includes("Workspaces / Packages") && initContent.includes("Affected Test"),
+            "opow-init.md should populate Workspaces / Packages and Affected Test in project.md"
+        );
+
+        for (const wf of ["opow-explore.md", "opow-spec.md", "opow-fast.md", "opow-sync-spec.md", "opow-archive.md"]) {
+            const content = fs.readFileSync(path.join(workflowsDir, wf), "utf8");
+            assert.ok(
+                content.includes("<package>/<domain>/spec.md"),
+                `${wf} should support nested .opow/specs/<package>/<domain>/spec.md`
+            );
+        }
+
+        const specContent = fs.readFileSync(path.join(workflowsDir, "opow-spec.md"), "utf8");
+        assert.ok(specContent.includes("Affected Packages"), "opow-spec.md should carry Affected Packages into design.md");
+
+        const planContent = fs.readFileSync(path.join(workflowsDir, "opow-plan.md"), "utf8");
+        assert.ok(
+            planContent.includes("package-scoped") || planContent.includes("scoped test"),
+            "opow-plan.md should propagate package-scoped test commands"
+        );
+
+        const implContent = fs.readFileSync(path.join(workflowsDir, "opow-implement.md"), "utf8");
+        assert.ok(
+            implContent.includes("affected-package") || implContent.includes("Affected Test"),
+            "opow-implement.md should run affected-package scoped verification with full-suite fallback"
+        );
+        assert.ok(
+            implContent.includes("<package>/AGENTS.md") && implContent.includes("<package>/CODING_STANDARDS.md"),
+            "opow-implement.md Standards Reviewer should check package-local AGENTS.md and CODING_STANDARDS.md"
+        );
+
+        const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
+        assert.ok(
+            archiveContent.includes("affected-package") || archiveContent.includes("Affected Test"),
+            "opow-archive.md should run affected-package verification with full-suite fallback after merge"
+        );
+    });
 });
 
 

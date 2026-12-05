@@ -20,7 +20,7 @@ description: Execute the implementation plan using strict TDD and Subagents, the
      1. Verify `.worktrees` is ignored: `git check-ignore -q .worktrees/ || (echo ".worktrees/" >> .gitignore && git commit -am "chore: ignore .worktrees")`
      2. Create worktree: `git worktree add .worktrees/<change-name> -b feat/<change-name>`
    - **CRITICAL CONSTRAINT**: ALL subsequent file edits, tool calls, and test executions MUST target the `.worktrees/<change-name>/` directory. NEVER touch the root workspace during implementation.
-   - Run baseline tests inside `.worktrees/<change-name>/` to verify clean state before proceeding.
+   - Run baseline tests inside `.worktrees/<change-name>/` to verify clean state before proceeding (in monorepos, run the affected-package scoped test command from `tasks.md` / `.opow/project.md`, falling back to the full suite for single-package repos).
 
 2. **Pick Next Frontier Tasks (Task Graph)**:
    - Read `.opow/changes/<change-name>/tasks.md` and select from the **frontier**: all unchecked `- [ ]` tasks whose `Blocked by` dependencies are all checked `[x]` (or `None`).
@@ -45,7 +45,7 @@ description: Execute the implementation plan using strict TDD and Subagents, the
    - Check off `- [x]` in `.opow/changes/<change-name>/tasks.md` and repeat until all tasks are complete.
 
 6. **Final Verification Gate (`opow-verification-before-completion`)**:
-   - **Run Full Automated Test Suite**: Execute all project tests inside `.worktrees/<change-name>/` (e.g. `npm test` or `pytest`) and ensure a 100% pass rate.
+   - **Run Automated Test Suite**: Inside `.worktrees/<change-name>/`, execute the affected-package (+ dependents if configured via `Affected Test` in `.opow/project.md`) test suite in monorepos, or the full project test suite (e.g. `npm test` or `pytest`) for single-package repos, and ensure a 100% pass rate.
    - **Step-by-step Delta Acceptance Criteria Check**:
      - Invoke `opow-verification-before-completion`.
      - Open `.opow/changes/<change-name>/specs/*.spec.md`.
@@ -54,7 +54,7 @@ description: Execute the implementation plan using strict TDD and Subagents, the
      - Compute `git diff main...HEAD` (plus untracked files via `git ls-files --others --exclude-standard`) inside `.worktrees/<change-name>/`.
      - Spawn **2 parallel subagents with fresh context windows** so neither pollutes the other or inherits implementer bias:
        1. **Spec Reviewer**: Compare the diff against `.opow/changes/<change-name>/specs/*.spec.md`. Report missing/partial requirements, scope creep (unrequested behavior), and misimplemented behavior, quoting spec lines.
-       2. **Standards Reviewer**: Compare the diff against repo standards (`AGENTS.md`, `CODING_STANDARDS.md`, `.opow/project.md` if present) plus the **Fowler smell baseline** (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Repo standards override the baseline; smells are judgement calls; skip what tooling already enforces.
+       2. **Standards Reviewer**: Compare the diff against repo standards (`AGENTS.md`, `CODING_STANDARDS.md`, `.opow/project.md` if present, plus package-local `<package>/AGENTS.md` and `<package>/CODING_STANDARDS.md` for affected packages in monorepos) plus the **Fowler smell baseline** (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Repo standards override the baseline; smells are judgement calls; skip what tooling already enforces.
      - Present `## Spec` and `## Standards` reports separately without merging or reranking. Resolve confirmed findings and re-run the full test suite before handoff.
    - **Verify Living Spec Ready**: Confirm all delta requirements are implemented and ready to merge into `.opow/specs/`.
 
