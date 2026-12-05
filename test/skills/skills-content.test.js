@@ -129,5 +129,16 @@ describe("skills / content validation", () => {
         assert.ok(brainContent.includes("Spec Self-Review"), "brainstorming should retain Spec Self-Review");
         assert.ok(brainContent.split(/\r?\n/).length <= 130, "distilled brainstorming skill should stay <= 130 lines");
     });
+
+    it("validates openspec skills document nested monorepo living specs and scoped verification", () => {
+        const sddPath = path.join(__dirname, "../../src/skills/openspec/spec-driven-development/SKILL.md");
+        const sddContent = fs.readFileSync(sddPath, "utf8");
+        assert.ok(sddContent.includes("<package>/<domain>/spec.md"), "spec-driven-development should document nested .opow/specs/<package>/<domain>/spec.md");
+        assert.ok(sddContent.includes("affected-package") || sddContent.includes("Affected Packages"), "spec-driven-development should document affected-package scoped verification");
+
+        const explorePath = path.join(__dirname, "../../src/skills/openspec/openspec-explore/SKILL.md");
+        const exploreContent = fs.readFileSync(explorePath, "utf8");
+        assert.ok(exploreContent.includes("<package>/<domain>/spec.md"), "openspec-explore should document nested .opow/specs/<package>/<domain>/spec.md");
+    });
 });
 
