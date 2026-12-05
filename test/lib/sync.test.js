@@ -98,12 +98,13 @@ describe("sync & target lifecycle", () => {
         assert.equal(readManifest(manifestPath), null);
     });
 
-    it("initializes .opow directory with specs, changes, archive, and templates (without plans)", () => {
+    it("initializes .opow directory with specs, changes, and templates (without plans or archive)", () => {
         const opowInfo = syncOpenSpec(tempDir);
 
         assert.ok(fs.existsSync(opowInfo.specsDir));
         assert.ok(fs.existsSync(opowInfo.changesDir));
-        assert.ok(fs.existsSync(opowInfo.archiveDir));
+        assert.equal(opowInfo.archiveDir, undefined);
+        assert.equal(fs.existsSync(path.join(tempDir, ".opow", "archive")), false);
         assert.equal(opowInfo.plansDir, undefined);
         assert.equal(fs.existsSync(path.join(tempDir, ".opow", "plans")), false);
         assert.ok(fs.existsSync(opowInfo.templatesDir));

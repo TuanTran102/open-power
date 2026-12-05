@@ -10,7 +10,7 @@ CLI to install and auto-update **Superpowers skills** and **OpenSpec standards**
 
 | Layer | Component | Focus |
 |---|---|---|
-| **WHAT (Requirements & Living Specs)** | **OpenSpec** | Living Specs (`.opow/specs/`), Active Change Proposals (`.opow/changes/`), Delta Specs (`ADDED`, `MODIFIED`, `REMOVED`), and History Archive (`.opow/archive/`) |
+| **WHAT (Requirements & Living Specs)** | **OpenSpec** | Living Specs (`.opow/specs/`), Active Change Proposals (`.opow/changes/`), and Delta Specs (`ADDED`, `MODIFIED`, `REMOVED`) |
 | **HOW (Execution Discipline)** | **Superpowers** | Engineering discipline: Brainstorming → Codebase Audit (`openspec-explore`) → Atomic TDD Plans (`tasks.md`) → Red-Green-Refactor → Verification |
 
 ---
@@ -18,9 +18,8 @@ CLI to install and auto-update **Superpowers skills** and **OpenSpec standards**
 ## Features
 
 - **Living Spec & Change Workspace (`.opow/`)**:
-  - `.opow/specs/<domain>/spec.md`: Living specifications representing current system behavior & changelog history.
+  - `.opow/specs/<domain>/spec.md`: Living specifications representing current system behavior.
   - `.opow/changes/YYYYMMDDHHmmss-<slug>/`: Active in-flight changes (`proposal.md`, `design.md`, `tasks.md` enriched in-place as atomic TDD plan, delta `specs/` with YAML frontmatter).
-  - `.opow/archive/YYYYMMDDHHmmss-<slug>/`: Audit history of completed changes.
   - `.opow/templates/`: Reusable templates (`proposal.md`, `design.md`, `tasks.md`, `delta.spec.md`, `living.spec.md`) with standardized YAML frontmatter.
 - **Multi-Platform Agent Integration**:
   - **Antigravity**: `<project>/.agent/skills/` + workflows at `<project>/.agent/workflows/` + manifest at `<project>/.agent/superpowers-manifest.json`
@@ -146,7 +145,7 @@ opow uninstall -a
 | **`/opow-spec [name]`** | Selectively load `.opow/specs/<domain>/spec.md`, audit codebase (`opow-openspec-explore`), brainstorm, and create `.opow/changes/<name>/` (`proposal`, `design`, `tasks`, delta `specs/`) | `opow-brainstorming`, `opow-openspec-explore`, `opow-spec-driven-development` |
 | **`/opow-plan [name]`** | Enrich `.opow/changes/<name>/tasks.md` in-place into an atomic TDD implementation plan | `opow-writing-plans` |
 | **`/opow-implement`** | Set up isolated workspace (`.worktrees/<name>`), execute tasks with strict TDD & Subagents, and verify 100% of Delta Acceptance Criteria & tests | `opow-using-git-worktrees`, `opow-test-driven-development`, `opow-subagent-driven-development`, `opow-verification-before-completion` |
-| **`/opow-archive`** | Merge delta specs & sync `Key Files / Code Map` into Living Specs (`.opow/specs/`), merge code into main, clean up worktree, and move change folder (with `tasks.md`) to `.opow/archive/` | `opow-spec-driven-development` |
+| **`/opow-archive`** | Merge delta specs & sync `Key Files / Code Map` into Living Specs (`.opow/specs/`), merge code into main, clean up worktree, and delete the completed change folder from `.opow/changes/` | `opow-spec-driven-development` |
 | **`/opow-fast`** *(Fast-Track)* | Fast-track bugfixes and small changes (<3 source files) using systematic debugging, TDD, and minimal delta tracking without `proposal.md`/`design.md` | `opow-systematic-debugging`, `opow-test-driven-development`, `opow-verification-before-completion` |
 | **`/opow-explore`** *(Optional)* | Standalone fast spike to audit codebase, dependencies, and evaluate feasibility without scaffolding files | `opow-openspec-explore` |
 | **`/opow-sync-spec`** | Audit code drift or Git diff and reverse-sync into OpenSpec living specs or proposals | `opow-openspec-sync` |
@@ -168,7 +167,7 @@ opow uninstall -a
    > Agent creates an isolated Git Worktree (`.worktrees/user-auth` on branch `feat/user-auth`) via `opow-using-git-worktrees`, authors failing tests (Red), writes minimal code to pass (Green), refactors, ticks off `tasks.md`, then runs the full test suite and verifies 100% of Acceptance Criteria in `.opow/changes/user-auth/specs/` via `opow-verification-before-completion` (keeping the worktree intact for review).
 
 4. **Archive, Merge & Clean Up**: Type `/opow-archive`
-   > Agent merges delta specs and syncs `Key Files / Code Map` from `design.md` into `.opow/specs/auth/spec.md` (Living Specs), merges `feat/user-auth` into `main`, removes `.worktrees/user-auth`, and moves the change folder (including `tasks.md`) to `.opow/archive/user-auth/`.
+   > Agent merges delta specs and syncs `Key Files / Code Map` from `design.md` into `.opow/specs/auth/spec.md` (Living Specs), merges `feat/user-auth` into `main`, removes `.worktrees/user-auth`, and deletes `.opow/changes/user-auth/` (history remains in git).
 
 
 ---
@@ -187,7 +186,6 @@ opow uninstall -a
 │   │       ├── tasks.md                  # Checklist & atomic TDD plan (enriched by /opow-plan)
 │   │       └── specs/
 │   │           └── auth.spec.md          # Delta spec (ADDED / MODIFIED / REMOVED)
-│   ├── archive/                          # Completed history archive (YYYYMMDDHHmmss-<slug>)
 │   └── templates/                        # Reusable OpenSpec templates with YAML frontmatter
 ├── .claude/                              # Claude Code target (.claude/skills/, .claude/commands/)
 ├── .codex/                               # Codex target (.codex/skills/, .codex/workflows/)

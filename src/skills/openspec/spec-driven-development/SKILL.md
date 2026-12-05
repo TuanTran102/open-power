@@ -22,7 +22,7 @@ All change proposals SHALL use the chronological naming format `YYYYMMDDHHmmss-<
 
 ```text
 .opow/
-├── specs/                          # LIVING SPECS: Source of truth of current system behavior & changelog
+├── specs/                          # LIVING SPECS: Source of truth of current system behavior
 │   └── <domain>/spec.md
 ├── changes/                        # ACTIVE CHANGES: In-flight change proposals (YYYYMMDDHHmmss-<slug>)
 │   └── YYYYMMDDHHmmss-<slug>/
@@ -31,8 +31,6 @@ All change proposals SHALL use the chronological naming format `YYYYMMDDHHmmss-<
 │       ├── tasks.md                # Trackable checklist & atomic TDD plan (enriched in-place by /plan)
 │       └── specs/                  # Delta Specs for this change
 │           └── <domain>.spec.md    # Delta Spec + YAML frontmatter
-├── archive/                        # COMPLETED HISTORY: Archived changes (YYYYMMDDHHmmss-<slug>)
-│   └── YYYYMMDDHHmmss-<slug>/
 └── templates/                      # Standard OpenSpec templates with YAML frontmatter
     ├── proposal.md
     ├── design.md
@@ -116,7 +114,7 @@ For frontend or UI/UX features, text specifications alone can leave ambiguity in
 1. **`/opow-spec` (Explore & Spec)**: List `.opow/specs/` and selectively, progressively read relevant `<domain>/spec.md` files (Overview + `Key Files / Code Map` first; for specs >200 lines, grep and read only matching requirement sections), brainstorm requirements (`opow-brainstorming`), audit codebase and dependencies (`opow-openspec-explore`), and author `.opow/changes/<change-id>/` (`proposal.md`, `design.md`, `tasks.md`, delta `specs/`). Populate `Affected Files & Context Manifest` in `design.md` and link all tasks in `tasks.md` directly to concrete file paths.
 2. **`opow-writing-plans` (`/opow-plan`)**: Enrich `.opow/changes/<change-id>/tasks.md` in-place into atomic TDD steps, inheriting explicit file manifests and test targets (no separate `.opow/plans/` file).
 3. **`/opow-implement` (`opow-test-driven-development` + `opow-verification-before-completion`)**: Set up an isolated workspace via `opow-using-git-worktrees` (`.worktrees/<change-id>`), implement each task using Red-Green-Refactor + subagents, then validate 100% of Delta Acceptance Criteria and automated test suites before handoff.
-4. **`/opow-archive`**: Merge delta specs into living specs (`.opow/specs/`) and sync `Key Files / Code Map` from `design.md`, merge feature branch into `main`, clean up `.worktrees/<change-id>`, and move the change folder (including `tasks.md`) to `.opow/archive/<change-id>/`.
+4. **`/opow-archive`**: Merge delta specs into living specs (`.opow/specs/`) and sync `Key Files / Code Map` from `design.md`, merge feature branch into `main`, clean up `.worktrees/<change-id>`, and delete the completed change folder `.opow/changes/<change-id>/`.
 
 *(Note: `/opow-explore` remains available as an optional standalone spike command, and `/opow-fast` provides a fast-track lane for bugfixes or scoped <3-file changes without `proposal.md`/`design.md` ceremony).*
 

@@ -32,4 +32,4 @@ description: Fast-track bugfixes and small changes (<3 files) using opow-systema
 4. **Verify & Finalize (`opow-verification-before-completion`)**:
    - Invoke `opow-verification-before-completion` and run the relevant/full automated test suite (100% pass).
    - Commit with `[<timestamp>] fix: <description>` (if using a change ID) or `fix: <description>`.
-   - If a minimal delta spec was created, merge it into `.opow/specs/<domain>/spec.md` (with Changelog entry) and move the folder to `.opow/archive/YYYYMMDDHHmmss-fast-<slug>/`.
+   - If a minimal delta spec was created, merge it into `.opow/specs/<domain>/spec.md` and remove the temporary folder `.opow/changes/YYYYMMDDHHmmss-fast-<slug>/`.

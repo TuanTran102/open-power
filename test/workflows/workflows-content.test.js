@@ -27,16 +27,17 @@ describe("workflows / slash commands", () => {
 
     it("archive workflow describes merging delta specs to living specs", () => {
         const content = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
-        assert.ok(content.includes(".opow/archive/"));
+        assert.ok(!content.includes(".opow/archive/"));
         assert.ok(content.includes(".opow/specs/"));
     });
 
-    it("archive workflow moves change folder to archive without .opow/plans/", () => {
+    it("archive workflow cleans up change folder without .opow/archive/ or .opow/plans/", () => {
         const content = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
         assert.ok(
-            content.includes(".opow/changes/") && content.includes(".opow/archive/"),
-            "opow-archive.md should instruct moving .opow/changes/ into .opow/archive/"
+            content.includes(".opow/changes/") && /delete|remove/i.test(content),
+            "opow-archive.md should instruct deleting .opow/changes/ folder"
         );
+        assert.ok(!content.includes(".opow/archive/"), "opow-archive.md should not reference .opow/archive/");
         assert.ok(!content.includes(".opow/plans/"), "opow-archive.md should not reference .opow/plans/");
     });
 
@@ -139,9 +140,10 @@ describe("workflows / slash commands", () => {
         assert.ok(planContent.includes("YYYYMMDDHHmmss"), "opow-plan.md should reference YYYYMMDDHHmmss plan naming");
 
         const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
+        assert.ok(archiveContent.includes("YYYYMMDDHHmmss"), "opow-archive.md should reference YYYYMMDDHHmmss change IDs");
         assert.ok(
-            archiveContent.includes("Changelog") || archiveContent.includes("changelog"),
-            "opow-archive.md should guide updating living spec changelog"
+            !archiveContent.toLowerCase().includes("changelog"),
+            "opow-archive.md should not require living spec changelog"
         );
     });
 

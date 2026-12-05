@@ -1,10 +1,10 @@
 ---
-description: Merge verified delta specs into living specs (.opow/specs/) and move completed change to .opow/archive/.
+description: Merge verified delta specs into living specs (.opow/specs/) and clean up completed change artifacts.
 ---
 
 # Archive Workflow (/opow-archive)
 
-**Purpose**: Finalize a completed change by updating the system's Living Specs and Changelog, merging isolated worktree code into main, cleaning up the worktree, and archiving change artifacts.
+**Purpose**: Finalize a completed change by updating the system's Living Specs, merging isolated worktree code into main, cleaning up the worktree, and removing completed change artifacts.
 
 ## Prerequisites
 
@@ -17,14 +17,13 @@ description: Merge verified delta specs into living specs (.opow/specs/) and mov
    - Read delta specs in `.opow/changes/YYYYMMDDHHmmss-<slug>/specs/`.
    - Read `design.md` (specifically `## 3. Affected Files & Context Manifest`) to collect finalized source and test file paths.
 
-2. **Merge into Living Specs (`.opow/specs/`) & Record Changelog**:
+2. **Merge into Living Specs (`.opow/specs/`)**:
    - For each modified domain, update or create `.opow/specs/<domain>/spec.md`:
      - Apply `ADDED` requirements to the living spec.
      - Update `MODIFIED` requirements in the living spec.
      - Deprecate or remove `REMOVED` requirements from the living spec.
      - Sync `Key Files / Code Map` from `design.md`'s `Affected Files & Context Manifest` (add newly created files, keep modified files current, remove deleted files) so future `/opow-spec` runs avoid broad repo searches.
-     - Keep the living spec lean and focused on current active behavior (remove superseded rules; detailed history stays in `.opow/archive/`).
-     - Append entry to the `## Changelog & Audit History` section with date, `change_id`, summary, and author.
+     - Keep the living spec lean and focused on current active behavior (remove superseded rules; detailed history stays in git history).
 
 3. **Update User Documentation & README**:
    - Check if the change introduces new user-facing features, CLI commands, parameters, or behaviors.
@@ -43,8 +42,8 @@ description: Merge verified delta specs into living specs (.opow/specs/) and mov
      git branch -d feat/<change-id>
      ```
 
-5. **Move to Archive**:
-   - Move the entire folder `.opow/changes/YYYYMMDDHHmmss-<slug>/` to `.opow/archive/YYYYMMDDHHmmss-<slug>/`.
+5. **Clean Up Change Folder**:
+   - Delete the completed folder `.opow/changes/YYYYMMDDHHmmss-<slug>/` (full history remains in git history via the `[<timestamp>]` commit prefix).
 
 6. **Sign-off**:
-   - Inform the user that the change has been successfully integrated into the system's Living Specs, Changelog, and main branch.
+   - Inform the user that the change has been successfully integrated into the system's Living Specs and main branch.

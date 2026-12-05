@@ -13,7 +13,6 @@ function install(targetArg) {
     const opowInfo = syncOpenSpec(projectDir);
     console.log(`  Living Specs: ${opowInfo.specsDir}`);
     console.log(`  Changes:      ${opowInfo.changesDir}`);
-    console.log(`  Archive:      ${opowInfo.archiveDir}`);
     console.log(`  Templates:    ${opowInfo.hasTemplates ? "✅ Installed" : "⚠️ Missing"}`);
 
     const gitignoreInfo = ensureGitignore(projectDir);

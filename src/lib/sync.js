@@ -113,12 +113,10 @@ function syncOpenSpec(projectDir = process.cwd()) {
     const opowDir = path.join(projectDir, ".opow");
     const targetSpecsDir = path.join(opowDir, "specs");
     const targetChangesDir = path.join(opowDir, "changes");
-    const targetArchiveDir = path.join(opowDir, "archive");
     const targetTemplatesDir = path.join(opowDir, "templates");
 
     fs.mkdirSync(targetSpecsDir, { recursive: true });
     fs.mkdirSync(targetChangesDir, { recursive: true });
-    fs.mkdirSync(targetArchiveDir, { recursive: true });
     fs.mkdirSync(targetTemplatesDir, { recursive: true });
 
     if (fs.existsSync(openSpecSrc)) {
@@ -130,7 +128,6 @@ function syncOpenSpec(projectDir = process.cwd()) {
         opowDir,
         specsDir: targetSpecsDir,
         changesDir: targetChangesDir,
-        archiveDir: targetArchiveDir,
         templatesDir: targetTemplatesDir,
         hasTemplates: fs.existsSync(targetTemplatesDir) && fs.readdirSync(targetTemplatesDir).length > 0,
     };

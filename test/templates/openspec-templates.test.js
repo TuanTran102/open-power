@@ -60,7 +60,7 @@ describe("templates / openspec", () => {
 
         const livingSpecContent = fs.readFileSync(path.join(templatesDir, "living.spec.md"), "utf8");
         assert.match(livingSpecContent, /^---\n[\s\S]*?domain:/, "living.spec.md missing domain in YAML frontmatter");
-        assert.match(livingSpecContent, /Changelog|History/, "living.spec.md missing Changelog section for auditability");
+        assert.doesNotMatch(livingSpecContent, /Changelog & Audit History/, "living.spec.md should not include Changelog & Audit History");
     });
 
     it("living.spec.md template contains Key Files / Code Map with Source Files and Test Files", () => {

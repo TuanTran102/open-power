@@ -60,7 +60,7 @@ You are running inside **Codex** (OpenAI agent workflows). To use Superpowers an
 
 - **Skills Discovery:** Codex discovers project skills in `.codex/skills/`. When a skill is needed, read its `SKILL.md` instructions before taking action.
 - **Workflows:** Slash commands and workflows are located in `.codex/workflows/` (`/opow-explore`, `/opow-spec`, `/opow-plan`, `/opow-implement`, `/opow-archive`, `/opow-fast`, `/opow-sync-spec`).
-- **OpenSpec & Workflows:** Specifications and plans reside in `.opow/` (`.opow/specs/`, `.opow/changes/`, and `.opow/archive/`). Refer to the `opow-spec-driven-development` skill for the unified 4-step lifecycle.
+- **OpenSpec & Workflows:** Specifications and plans reside in `.opow/` (`.opow/specs/` and `.opow/changes/`). Refer to the `opow-spec-driven-development` skill for the unified 4-step lifecycle.
 - **Subagents & Delegation:** When orchestrating subagents (`opow-subagent-driven-development`, `opow-dispatching-parallel-agents`, `opow-requesting-code-review`), provide isolated task boundaries and explicit acceptance criteria.
 - **Rules & Precedence:** Hierarchical instructions (`AGENTS.md`, `CODEX.md`, direct user prompt) guide high-level constraints.
 - **Verification:** Execute commands and verify all OpenSpec Acceptance Criteria before marking tasks complete.

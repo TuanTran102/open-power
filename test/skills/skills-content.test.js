@@ -33,7 +33,7 @@ describe("skills / content validation", () => {
         const skillPath = path.join(__dirname, "../../src/skills/openspec/spec-driven-development/SKILL.md");
         const content = fs.readFileSync(skillPath, "utf8");
         assert.ok(content.includes(".opow/changes/"));
-        assert.ok(content.includes(".opow/archive/"));
+        assert.ok(!content.includes(".opow/archive/"));
         assert.ok(content.includes("ADDED"));
         assert.ok(content.includes("MODIFIED"));
         assert.ok(content.includes("REMOVED"));
