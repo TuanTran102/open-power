@@ -18,7 +18,7 @@ CLI to install and auto-update **Superpowers skills** and **OpenSpec standards**
 ## Features
 
 - **Living Spec & Change Workspace (`.opow/`)**:
-  - `.opow/specs/<domain>/spec.md`: Living specifications representing current system behavior.
+  - `.opow/specs/<domain>/spec.md` (or `.opow/specs/<package>/<domain>/spec.md` in monorepos): Living specifications representing current system behavior.
   - `.opow/changes/YYYYMMDDHHmmss-<slug>/`: Active in-flight changes (`proposal.md`, `design.md`, `tasks.md` enriched in-place as atomic TDD plan, delta `specs/` with YAML frontmatter).
   - `.opow/templates/`: Reusable templates (`proposal.md`, `design.md`, `tasks.md`, `delta.spec.md`, `living.spec.md`) with standardized YAML frontmatter.
 - **Multi-Platform Agent Integration**:
