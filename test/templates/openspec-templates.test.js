@@ -13,6 +13,8 @@ describe("templates / openspec", () => {
             "tasks.md",
             "delta.spec.md",
             "living.spec.md",
+            "project.md",
+            "roadmap.md",
         ];
         for (const file of requiredFiles) {
             const filePath = path.join(templatesDir, file);
@@ -68,5 +70,24 @@ describe("templates / openspec", () => {
         assert.ok(content.includes("Key Files / Code Map") || content.includes("Key Files"), "living.spec.md should include Key Files / Code Map");
         assert.ok(content.includes("Source Files"), "living.spec.md should include Source Files entry");
         assert.ok(content.includes("Test Files"), "living.spec.md should include Test Files entry");
+    });
+
+    it("project.md template enforces < 80 lines budget, YAML frontmatter, Tech Stack, and Engineering Constitution", () => {
+        const content = fs.readFileSync(path.join(templatesDir, "project.md"), "utf8");
+        assert.match(content, /^---\n[\s\S]*?project:/, "project.md missing project in YAML frontmatter");
+        assert.match(content, /updated_at:/, "project.md missing updated_at in YAML frontmatter");
+        assert.ok(content.includes("< 80 lines"), "project.md should state < 80 lines budget cap");
+        assert.ok(content.includes("Tech Stack"), "project.md should include Tech Stack section");
+        assert.ok(content.includes("Engineering Constitution"), "project.md should include Engineering Constitution section");
+        assert.ok(content.includes("Build") && content.includes("Test"), "project.md should include Build and Test commands");
+    });
+
+    it("roadmap.md template contains Scope Tiers (v1, Out-of-Scope) and /opow-spec milestones", () => {
+        const content = fs.readFileSync(path.join(templatesDir, "roadmap.md"), "utf8");
+        assert.match(content, /^---\n[\s\S]*?project:/, "roadmap.md missing project in YAML frontmatter");
+        assert.match(content, /updated_at:/, "roadmap.md missing updated_at in YAML frontmatter");
+        assert.ok(content.includes("v1"), "roadmap.md should include v1 scope tier");
+        assert.ok(content.includes("Out-of-Scope"), "roadmap.md should include Out-of-Scope tier");
+        assert.ok(content.includes("/opow-spec"), "roadmap.md should link milestones to /opow-spec");
     });
 });

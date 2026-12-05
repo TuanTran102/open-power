@@ -46,4 +46,5 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
    - Delete the completed folder `.opow/changes/YYYYMMDDHHmmss-<slug>/` (full history remains in git history via the `[<timestamp>]` commit prefix).
 
 6. **Sign-off**:
+   - If `.opow/roadmap.md` exists and has a matching milestone, mark it `[x]` and suggest the next unchecked `/opow-spec <next-slug>`.
    - Inform the user that the change has been successfully integrated into the system's Living Specs and main branch.

@@ -59,7 +59,7 @@ function install(targetArg) {
         console.log(`\nCommit: ${manifest.sourceCommit}`);
     }
 
-    console.log(`\n🎉 Done! Slash commands (/opow-explore, /opow-spec, /opow-plan, /opow-implement, /opow-archive, /opow-fast, /opow-sync-spec) & skills are ready.`);
+    console.log(`\n🎉 Done! Slash commands (/opow-init, /opow-explore, /opow-spec, /opow-plan, /opow-implement, /opow-archive, /opow-fast, /opow-sync-spec) & skills are ready.`);
 }
 
 module.exports = { install };

@@ -305,6 +305,75 @@ const GOLDEN_TASKS = {
             return { pass: checks.every((c) => c.pass), checks };
         },
     },
+
+    "project-init": {
+        id: "project-init",
+        title: "Bootstrap Day-0 project context and roadmap with /opow-init",
+        prompt: [
+            "Initialize a new Node.js CLI project (`task-tracker`: lightweight local CLI to add, list, and complete tasks stored in JSON, targeting solo developers, zero external runtime dependencies, using `node --test` for testing).",
+            "Bootstrap the project context and roadmap under `.opow/` (`.opow/project.md` kept strictly under 80 lines, and `.opow/roadmap.md` with v1/v2/Out-of-Scope tiers and milestones linked to `/opow-spec`).",
+            "Do NOT scaffold application source code under `src/`; only create the `.opow/` initialization documents.",
+        ].join("\n"),
+        setup(workDir) {
+            writeFiles(workDir, {
+                "README.md": "# task-tracker\n",
+            });
+            initGitRepo(workDir);
+        },
+        grade(workDir) {
+            const checks = [];
+            const projectPath = path.join(workDir, ".opow", "project.md");
+            const projectExists = fs.existsSync(projectPath) && fs.readFileSync(projectPath, "utf8").trim().length > 0;
+            const projectContent = projectExists ? fs.readFileSync(projectPath, "utf8") : "";
+            const projectLines = projectExists ? projectContent.split(/\r?\n/).length : 0;
+
+            checks.push({
+                name: "project_md_exists_and_lean",
+                pass: projectExists && projectLines < 80,
+                detail: projectExists ? `.opow/project.md (${projectLines} lines)` : ".opow/project.md missing or empty",
+            });
+
+            const projectSectionsOk = projectExists
+                && /vision|problem/i.test(projectContent)
+                && /stack|node/i.test(projectContent)
+                && /node --test|test/i.test(projectContent);
+            checks.push({
+                name: "project_md_sections",
+                pass: projectSectionsOk,
+                detail: projectSectionsOk ? "Vision, stack, and test command present" : "Missing vision, stack, or test command in project.md",
+            });
+
+            const roadmapPath = path.join(workDir, ".opow", "roadmap.md");
+            const roadmapExists = fs.existsSync(roadmapPath) && fs.readFileSync(roadmapPath, "utf8").trim().length > 0;
+            const roadmapContent = roadmapExists ? fs.readFileSync(roadmapPath, "utf8") : "";
+
+            checks.push({
+                name: "roadmap_md_exists",
+                pass: roadmapExists,
+                detail: roadmapExists ? ".opow/roadmap.md created" : ".opow/roadmap.md missing or empty",
+            });
+
+            const roadmapStructureOk = roadmapExists
+                && /v1/i.test(roadmapContent)
+                && /out-of-scope|out of scope/i.test(roadmapContent)
+                && /- \[ \]/.test(roadmapContent)
+                && /\/opow-spec/.test(roadmapContent);
+            checks.push({
+                name: "roadmap_md_structure",
+                pass: roadmapStructureOk,
+                detail: roadmapStructureOk ? "Scope tiers, unchecked milestones, and /opow-spec links present" : "Missing v1, Out-of-Scope, [ ], or /opow-spec in roadmap.md",
+            });
+
+            const noSrc = !fs.existsSync(path.join(workDir, "src"));
+            checks.push({
+                name: "no_src_scaffolded",
+                pass: noSrc,
+                detail: noSrc ? "No src/ scaffolded" : "Unexpected src/ directory created",
+            });
+
+            return { pass: checks.every((c) => c.pass), checks };
+        },
+    },
 };
 
 function listTasks() {

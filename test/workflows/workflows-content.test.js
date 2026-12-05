@@ -6,8 +6,9 @@ const path = require("path");
 describe("workflows / slash commands", () => {
     const workflowsDir = path.join(__dirname, "../../src/templates/workflows");
 
-    it("contains all 7 standard opow-prefixed workflows", () => {
+    it("contains all 8 standard opow-prefixed workflows", () => {
         const requiredWorkflows = [
+            "opow-init.md",
             "opow-explore.md",
             "opow-spec.md",
             "opow-plan.md",
@@ -183,6 +184,26 @@ describe("workflows / slash commands", () => {
             content.includes("independent tasks"),
             "implement.md should limit subagent-driven-development loading to independent tasks"
         );
+    });
+
+    it("init workflow covers guard check, Greenfield/Brownfield detection, < 80 lines cap, Review Gate, optional scaffold, and handoff", () => {
+        const content = fs.readFileSync(path.join(workflowsDir, "opow-init.md"), "utf8");
+        assert.ok(content.includes(".opow/project.md") && content.includes(".opow/roadmap.md"), "opow-init.md should reference project.md and roadmap.md");
+        assert.ok(content.includes("Start fresh") && content.includes("Cancel"), "opow-init.md should include existing-file guard options");
+        assert.ok(content.includes("Greenfield") && content.includes("Brownfield"), "opow-init.md should detect Greenfield vs Brownfield");
+        assert.ok(content.includes("< 80 lines"), "opow-init.md should enforce < 80 lines cap on project.md");
+        assert.ok(content.includes("Review Gate") && content.toLowerCase().includes("approval"), "opow-init.md should include a user review gate");
+        assert.ok(content.includes("initial commit") && content.includes("smoke test"), "opow-init.md should offer optional greenfield scaffold with smoke test and initial commit");
+        assert.ok(content.includes("/opow-spec"), "opow-init.md should hand off to /opow-spec");
+    });
+
+    it("spec and archive workflows integrate project.md and roadmap.md as opt-in", () => {
+        const specContent = fs.readFileSync(path.join(workflowsDir, "opow-spec.md"), "utf8");
+        assert.ok(specContent.includes(".opow/project.md") && specContent.includes(".opow/roadmap.md"), "opow-spec.md should reference optional project.md and roadmap.md");
+        assert.ok(specContent.includes("Opt-in") || specContent.includes("If `.opow/project.md` exists"), "opow-spec.md should keep project.md opt-in");
+
+        const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
+        assert.ok(archiveContent.includes(".opow/roadmap.md") && archiveContent.includes("[x]"), "opow-archive.md should optionally tick off completed milestones in roadmap.md");
     });
 });
 

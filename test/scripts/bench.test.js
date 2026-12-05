@@ -282,6 +282,52 @@ describe("golden task graders", () => {
         const testsUpdated = passRes.checks.find((c) => c.name === "tests_updated");
         assert.equal(testsUpdated.pass, true);
     });
+
+    it("project-init fails on initial fixture and passes with lean project.md and roadmap.md", () => {
+        const ws = makeTempDir("bench-task-init-");
+        const task = getTask("project-init");
+        task.setup(ws);
+
+        const failRes = task.grade(ws);
+        assert.equal(failRes.pass, false);
+
+        fs.mkdirSync(path.join(ws, ".opow"), { recursive: true });
+        fs.writeFileSync(
+            path.join(ws, ".opow", "project.md"),
+            [
+                "---",
+                "project: task-tracker",
+                "updated_at: 2026-12-05",
+                "status: active",
+                "---",
+                "# Project Context: task-tracker",
+                "## 1. Vision & Target Users",
+                "- Problem: Track CLI tasks locally",
+                "## 2. Tech Stack & Architecture Boundaries",
+                "- Runtime: Node.js",
+                "## 3. Engineering Constitution",
+                "- Test: `node --test`",
+            ].join("\n")
+        );
+        fs.writeFileSync(
+            path.join(ws, ".opow", "roadmap.md"),
+            [
+                "---",
+                "project: task-tracker",
+                "updated_at: 2026-12-05",
+                "---",
+                "# Roadmap: task-tracker",
+                "## 1. Scope Tiers",
+                "- v1 (MVP): add, list, complete",
+                "- Out-of-Scope: cloud sync",
+                "## 2. Milestones",
+                "- [ ] **Core CLI** (domain: `cli`) — Next: `/opow-spec core-cli`",
+            ].join("\n")
+        );
+
+        const passRes = task.grade(ws);
+        assert.equal(passRes.pass, true);
+    });
 });
 
 describe("end-to-end prepare -> record -> report -> clean", () => {

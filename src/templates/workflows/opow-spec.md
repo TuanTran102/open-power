@@ -11,6 +11,7 @@ description: Author a structured OpenSpec change proposal (proposal.md, design.m
 
 1. **Clarification, Exploration & Brainstorming**:
    - Invoke `opow-brainstorming`, `opow-openspec-explore`, and `opow-spec-driven-development`.
+   - **Read Project Context (Opt-in)**: If `.opow/project.md` exists, read it once for Tech Stack, Architecture Boundaries, and Build/Test commands (carry relevant constraints into `design.md` and test commands into `tasks.md` so downstream `/opow-plan` and `/opow-implement` do not need to re-read it). If `.opow/roadmap.md` exists, check it for milestone order, `domain`, and `Out-of-Scope` (`Non-Goals` in `proposal.md`). Skip if absent.
    - **Read Relevant Living Specs First (Selective & Progressive)**:
      - List domain folders under `.opow/specs/` (do **NOT** read all specs blindly).
      - Select ONLY the relevant `.opow/specs/<domain>/spec.md` file(s) matching the requested feature.
