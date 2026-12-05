@@ -20,7 +20,7 @@ Bridge the gap between product intent and codebase reality:
 
 1. **Load Relevant Living Specs First (Selective & Progressive)**:
    - If `.opow/repos.yaml` exists (Multi-Repo Hub), read it to map repo paths, stacks, and `depends_on`.
-   - List `.opow/specs/` domain directories (flat `.opow/specs/<domain>/spec.md`, nested monorepo `.opow/specs/<package>/<domain>/spec.md`, or multi-repo `.opow/specs/<repo>/<domain>/spec.md` & `.opow/specs/_shared/<contract>/spec.md`); select ONLY the matching spec file(s) (never load unrelated domains into context).
+   - List `.opow/specs/` domain directories (flat `.opow/specs/<domain>/spec.md`, nested monorepo `.opow/specs/<package>/<domain>/spec.md`, or multi-repo `.opow/specs/<repo>/<domain>/spec.md`, `<repo>/<package>/<domain>/spec.md`, and `.opow/specs/_shared/<contract>/spec.md`); select ONLY the matching spec file(s) (never load unrelated domains into context).
    - **Progressive Reading for Large Specs (>200 lines)**: NEVER read an entire large spec file blindly upfront. Read only the first ~80 lines (Overview + `Key Files / Code Map`), then grep `### Requirement:` / `### Capability:` or feature keywords and read ONLY the matching line ranges needed for `MODIFIED`/`REMOVED` delta specs (skip unrelated capabilities).
    - Use the Living Spec's capabilities, contracts, and `Key Files / Code Map` as the baseline for `MODIFIED`/`REMOVED` delta specs and targeted code inspection.
 

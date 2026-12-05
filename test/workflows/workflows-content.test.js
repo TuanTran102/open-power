@@ -297,16 +297,8 @@ describe("workflows / slash commands", () => {
         for (const wf of ["opow-explore.md", "opow-spec.md", "opow-fast.md", "opow-sync-spec.md", "opow-archive.md"]) {
             const content = fs.readFileSync(path.join(workflowsDir, wf), "utf8");
             assert.ok(
-                content.includes("<repo>/<domain>/spec.md"),
-                `${wf} should support .opow/specs/<repo>/<domain>/spec.md`
-            );
-        }
-
-        for (const wf of ["opow-explore.md", "opow-spec.md", "opow-sync-spec.md", "opow-archive.md"]) {
-            const content = fs.readFileSync(path.join(workflowsDir, wf), "utf8");
-            assert.ok(
-                content.includes("_shared/<contract>/spec.md"),
-                `${wf} should support .opow/specs/_shared/<contract>/spec.md`
+                content.includes("<repo>/<domain>/spec.md") && content.includes("<repo>/<package>/<domain>/spec.md") && content.includes("_shared/<contract>/spec.md"),
+                `${wf} should support .opow/specs/<repo>/<domain>/spec.md, <repo>/<package>/<domain>/spec.md, and _shared/<contract>/spec.md`
             );
         }
 
