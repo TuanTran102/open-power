@@ -18,9 +18,10 @@ CLI to install and auto-update **Superpowers skills** and **OpenSpec standards**
 ## Features
 
 - **Living Spec & Change Workspace (`.opow/`)**:
-  - `.opow/specs/<domain>/spec.md` (or `.opow/specs/<package>/<domain>/spec.md` in monorepos): Living specifications representing current system behavior.
+  - `.opow/specs/<domain>/spec.md` (monorepo: `.opow/specs/<package>/<domain>/spec.md`; multi-repo hub: `.opow/specs/<repo>/<domain>/spec.md` & `_shared/<contract>/spec.md`): Living specifications representing current system behavior.
+  - `.opow/repos.yaml` *(multi-repo hub, optional)*: Polyglot repository registry (`path`, `default_branch`, `stack`, `setup_cmd`, `build_cmd`, `test_cmd`, `lint_cmd`, `depends_on`).
   - `.opow/changes/YYYYMMDDHHmmss-<slug>/`: Active in-flight changes (`proposal.md`, `design.md`, `tasks.md` enriched in-place as atomic TDD plan, delta `specs/` with YAML frontmatter).
-  - `.opow/templates/`: Reusable templates (`proposal.md`, `design.md`, `tasks.md`, `delta.spec.md`, `living.spec.md`) with standardized YAML frontmatter.
+  - `.opow/templates/`: Reusable templates (`proposal.md`, `design.md`, `tasks.md`, `delta.spec.md`, `living.spec.md`, `repos.yaml`) with standardized YAML frontmatter.
 - **Multi-Platform Agent Integration**:
   - **Antigravity**: `<project>/.agent/skills/` + workflows at `<project>/.agent/workflows/` + manifest at `<project>/.agent/superpowers-manifest.json`
   - **Cline**: `<project>/.cline/skills/` + workflows at `<project>/.clinerules/workflows/` + manifest at `<project>/.cline/superpowers-manifest.json`
