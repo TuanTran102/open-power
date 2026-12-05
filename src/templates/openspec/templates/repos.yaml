@@ -1,0 +1,35 @@
+# Multi-Repo Hub Workspace Registry (Polyglot Microservices)
+# Used by /opow-init, /opow-spec, /opow-plan, /opow-implement, and /opow-archive
+# Keeps .opow/project.md (< 80 lines) focused on system-level vision & cross-service boundaries.
+
+repos:
+  # Example polyglot microservice entries:
+  # api-gateway:
+  #   path: ./api-gateway
+  #   default_branch: main
+  #   stack: go
+  #   setup_cmd: "go mod download"
+  #   build_cmd: "go build ./..."
+  #   test_cmd: "go test ./..."
+  #   lint_cmd: "golangci-lint run"
+  #   depends_on: []
+  #
+  # web-app:
+  #   path: ./web-app
+  #   default_branch: main
+  #   stack: typescript
+  #   setup_cmd: "pnpm install"
+  #   build_cmd: "pnpm build"
+  #   test_cmd: "pnpm test"
+  #   lint_cmd: "pnpm lint"
+  #   depends_on:
+  #     - api-gateway
+  <repo-name>:
+    path: ./<repo-name>
+    default_branch: main
+    stack: <language-or-runtime>
+    setup_cmd: "<install/setup command>"
+    build_cmd: "<build command>"
+    test_cmd: "<test command>"
+    lint_cmd: "<lint command>"
+    depends_on: []

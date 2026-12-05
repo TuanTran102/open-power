@@ -109,4 +109,20 @@ describe("templates / openspec", () => {
             "tasks.md should document package-scoped / affected-package test guidance"
         );
     });
+
+    it("repos.yaml, design.md, and tasks.md templates support multi-repo polyglot hub workspaces", () => {
+        const reposPath = path.join(templatesDir, "repos.yaml");
+        assert.ok(fs.existsSync(reposPath), "Missing template: repos.yaml");
+        const reposContent = fs.readFileSync(reposPath, "utf8");
+        for (const key of ["repos:", "path:", "default_branch:", "stack:", "setup_cmd:", "build_cmd:", "test_cmd:", "lint_cmd:", "depends_on:"]) {
+            assert.ok(reposContent.includes(key), `repos.yaml missing ${key}`);
+        }
+
+        const designContent = fs.readFileSync(path.join(templatesDir, "design.md"), "utf8");
+        assert.ok(designContent.includes("Affected Repos"), "design.md should include optional Affected Repos");
+        assert.ok(designContent.includes("<repo>:path/to/file"), "design.md should document <repo>:path/to/file notation");
+
+        const tasksContent = fs.readFileSync(path.join(templatesDir, "tasks.md"), "utf8");
+        assert.ok(tasksContent.includes("Repo:"), "tasks.md should document optional Repo: tag for multi-repo tasks");
+    });
 });

@@ -8,7 +8,7 @@ plan_status: draft # draft | ready (enriched in-place by /opow-plan)
 
 # Implementation Tasks: [Change Name]
 
-> Each task MUST link directly to its target file `[target/file]` and corresponding test file `Test: [test/file]`. `/opow-spec` creates this checklist; `/opow-plan` enriches it in-place into an atomic TDD plan (`Red → Green → Refactor`) mapped to Delta Acceptance Criteria (`AC:`). In monorepos, specify package-scoped test commands (`Command: ...`) from `.opow/project.md`.
+> Each task MUST link directly to its target file `[target/file]` and corresponding test file `Test: [test/file]`. `/opow-spec` creates this checklist; `/opow-plan` enriches it in-place into an atomic TDD plan (`Red → Green → Refactor`) mapped to Delta Acceptance Criteria (`AC:`). In monorepos, specify package-scoped test commands (`Command: ...`) from `.opow/project.md`. In multi-repo hubs, tag each task with `Repo: <repo>` and use that repo's `test_cmd` from `.opow/repos.yaml`.
 
 ## Phase 1: Setup & Scaffolding
 - [ ] 1.1: `[target/file]` Initialize new directories, schemas, and configurations. Blocked by: `None` | AC: `[Scenario/Requirement]` | Test: `[test/file]` (Command: `npm test path/to/test`)

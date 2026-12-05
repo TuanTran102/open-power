@@ -19,6 +19,7 @@ status: proposed
 
 ## 3. Affected Files & Context Manifest
 *(Pre-discovered during exploration to ground downstream /plan and /implement without exploratory search)*
+- **Affected Repos** *(multi-repo hub, optional)*: `[repo-a, repo-b]` - Repos from `.opow/repos.yaml` impacted by this change (prefix file paths as `<repo>:path/to/file`).
 - **Affected Packages** *(monorepo, optional)*: `[pkg-a, pkg-b]` - Packages impacted by this change (with scoped test commands from `.opow/project.md`).
 - **Target Files to Modify**: `[path/to/existing/file]` - Core logic modifications.
 - **Target Files to Create**: `[path/to/new/file]` - New interfaces, modules, or services.
