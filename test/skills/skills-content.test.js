@@ -140,5 +140,19 @@ describe("skills / content validation", () => {
         const exploreContent = fs.readFileSync(explorePath, "utf8");
         assert.ok(exploreContent.includes("<package>/<domain>/spec.md"), "openspec-explore should document nested .opow/specs/<package>/<domain>/spec.md");
     });
+
+    it("validates openspec skills document multi-repo hub (.opow/repos.yaml), _shared contracts, and centralized worktrees", () => {
+        const sddPath = path.join(__dirname, "../../src/skills/openspec/spec-driven-development/SKILL.md");
+        const sddContent = fs.readFileSync(sddPath, "utf8");
+        assert.ok(sddContent.includes("repos.yaml"), "spec-driven-development should document .opow/repos.yaml");
+        assert.ok(sddContent.includes("<repo>/<domain>/spec.md"), "spec-driven-development should document <repo>/<domain>/spec.md");
+        assert.ok(sddContent.includes("_shared/<contract>/spec.md"), "spec-driven-development should document _shared/<contract>/spec.md");
+        assert.ok(sddContent.includes(".worktrees/<repo-name>/<change-id>"), "spec-driven-development should document centralized .worktrees/<repo-name>/<change-id>");
+
+        const explorePath = path.join(__dirname, "../../src/skills/openspec/openspec-explore/SKILL.md");
+        const exploreContent = fs.readFileSync(explorePath, "utf8");
+        assert.ok(exploreContent.includes(".opow/repos.yaml"), "openspec-explore should reference .opow/repos.yaml");
+        assert.ok(exploreContent.includes("<repo>/<domain>/spec.md") && exploreContent.includes("_shared/<contract>/spec.md"), "openspec-explore should document multi-repo and _shared specs");
+    });
 });
 
