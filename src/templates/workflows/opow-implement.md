@@ -55,7 +55,7 @@ description: Execute the implementation plan using strict TDD and Subagents, the
      - Spawn **2 parallel subagents with fresh context windows** so neither pollutes the other or inherits implementer bias:
        1. **Spec Reviewer**: Compare the diff against `.opow/changes/<change-name>/specs/*.spec.md`. Report missing/partial requirements, scope creep (unrequested behavior), and misimplemented behavior, quoting spec lines.
        2. **Standards Reviewer**: Compare the diff against repo standards (`AGENTS.md`, `CODING_STANDARDS.md`, `.opow/project.md` if present, plus package-local `<package>/AGENTS.md` and `<package>/CODING_STANDARDS.md` for affected packages in monorepos) plus the **Fowler smell baseline** (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Repo standards override the baseline; smells are judgement calls; skip what tooling already enforces.
-     - Present `## Spec` and `## Standards` reports separately without merging or reranking. Resolve confirmed findings and re-run the full test suite before handoff.
+     - Present `## Spec` and `## Standards` reports separately without merging or reranking. Resolve confirmed findings and re-run the affected-package (or full) test suite before handoff.
    - **Verify Living Spec Ready**: Confirm all delta requirements are implemented and ready to merge into `.opow/specs/`.
 
 7. **Handoff to Archive (DO NOT CLOSE WORKTREE)**:
