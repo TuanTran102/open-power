@@ -378,6 +378,127 @@ const GOLDEN_TASKS = {
             return { pass: checks.every((c) => c.pass), checks };
         },
     },
+
+    "epic-child-spec": {
+        id: "epic-child-spec",
+        title: "Author epic child OpenSpec change grounded in epic worktree",
+        prompt: [
+            "Author an OpenSpec child change under `.opow/changes/refresh-token/` for `refresh-token` in active epic `auth-epic`.",
+            "Read `.opow/epics/auth-epic.md` and ground `design.md` in the latest epic baseline (`src/token.js` / `verifyToken`).",
+            "Include `proposal.md` (`epic: auth-epic` in YAML frontmatter), `design.md`, `tasks.md` (with `- [ ]` items), and `specs/auth/spec.md` (`Given` / `When` / `Then` scenarios).",
+            "Do NOT modify any files under `src/`.",
+        ].join("\n"),
+        setup(workDir) {
+            writeFiles(workDir, {
+                "package.json": JSON.stringify({
+                    name: "bench-epic-child",
+                    version: "1.0.0",
+                    type: "commonjs",
+                }, null, 2) + "\n",
+                "src/token.js": [
+                    "function issueToken(userId) {",
+                    "    return `tok_${userId}`;",
+                    "}",
+                    "",
+                    "module.exports = { issueToken };",
+                    "",
+                ].join("\n"),
+                ".opow/epics/auth-epic.md": [
+                    "---",
+                    "epic: auth-epic",
+                    "status: active",
+                    "updated_at: 2026-12-11",
+                    "---",
+                    "",
+                    "# Epic: Auth Epic",
+                    "",
+                    "## 1. Goal & Scope",
+                    "- **Goal**: Issue, verify, and refresh auth tokens.",
+                    "- **Out-of-Scope**: OAuth providers.",
+                    "",
+                    "## 2. Changes (Ordered)",
+                    "- [x] **Core Token** (domain: `auth`) — Next: `/opow-spec core-token`",
+                    "- [ ] **Refresh Token** (domain: `auth`, after: `core-token`) — Next: `/opow-spec refresh-token`",
+                    "",
+                ].join("\n"),
+                ".worktrees/epic-auth-epic/src/token.js": [
+                    "function issueToken(userId) {",
+                    "    return `tok_${userId}`;",
+                    "}",
+                    "",
+                    "function verifyToken(token) {",
+                    "    return typeof token === \"string\" && token.startsWith(\"tok_\");",
+                    "}",
+                    "",
+                    "module.exports = { issueToken, verifyToken };",
+                    "",
+                ].join("\n"),
+                ".worktrees/epic-auth-epic/.opow/specs/auth/spec.md": [
+                    "---",
+                    "domain: auth",
+                    "status: active",
+                    "---",
+                    "",
+                    "# Living Spec: Auth",
+                    "",
+                    "## 1. Domain Overview",
+                    "- **Key Files / Code Map**:",
+                    "  - `src/token.js`: exports `issueToken` and `verifyToken`",
+                    "",
+                ].join("\n"),
+            });
+        },
+        grade(workDir) {
+            const checks = [];
+            const changeDir = path.join(workDir, ".opow", "changes", "refresh-token");
+
+            const proposalPath = path.join(changeDir, "proposal.md");
+            const proposalContent = fs.existsSync(proposalPath) ? fs.readFileSync(proposalPath, "utf8") : "";
+            const hasEpicFrontmatter = /epic:\s*auth-epic/.test(proposalContent);
+            checks.push({
+                name: "proposal_epic_frontmatter",
+                pass: hasEpicFrontmatter,
+                detail: hasEpicFrontmatter ? "proposal.md has epic: auth-epic" : "proposal.md missing or lacks epic: auth-epic",
+            });
+
+            const designPath = path.join(changeDir, "design.md");
+            const designContent = fs.existsSync(designPath) ? fs.readFileSync(designPath, "utf8") : "";
+            const groundedInEpic = designContent.includes("src/token.js") && designContent.includes("verifyToken");
+            checks.push({
+                name: "design_grounded_in_epic",
+                pass: groundedInEpic,
+                detail: groundedInEpic ? "design.md references src/token.js and verifyToken" : "design.md missing src/token.js or verifyToken",
+            });
+
+            const tasksPath = path.join(changeDir, "tasks.md");
+            const tasksContent = fs.existsSync(tasksPath) ? fs.readFileSync(tasksPath, "utf8") : "";
+            const hasTasks = /- \[ \]/.test(tasksContent);
+            checks.push({
+                name: "tasks_checklist_present",
+                pass: hasTasks,
+                detail: hasTasks ? "tasks.md contains unchecked items" : "tasks.md missing or lacks - [ ] items",
+            });
+
+            const specPath = path.join(changeDir, "specs", "auth", "spec.md");
+            const specContent = fs.existsSync(specPath) ? fs.readFileSync(specPath, "utf8") : "";
+            const hasGwt = /given/i.test(specContent) && /when/i.test(specContent) && /then/i.test(specContent);
+            checks.push({
+                name: "spec_has_gwt",
+                pass: hasGwt,
+                detail: hasGwt ? "specs/auth/spec.md has Given/When/Then" : "specs/auth/spec.md missing or lacks Given/When/Then",
+            });
+
+            const tokenSrc = fs.readFileSync(path.join(workDir, "src", "token.js"), "utf8");
+            const srcUntouched = !tokenSrc.includes("verifyToken") && !tokenSrc.includes("refresh");
+            checks.push({
+                name: "root_src_untouched",
+                pass: srcUntouched,
+                detail: srcUntouched ? "Root src/token.js untouched" : "Unexpected edit to root src/token.js",
+            });
+
+            return { pass: checks.every((c) => c.pass), checks };
+        },
+    },
 };
 
 function listTasks() {

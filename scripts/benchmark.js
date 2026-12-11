@@ -230,17 +230,18 @@ function cmdPrepare(options, repoRoot = path.resolve(__dirname, "..")) {
         jobs,
     };
 
-    fs.writeFileSync(path.join(runDir, "plan.json"), JSON.stringify(plan, null, 2) + "\n", "utf8");
+    const planPath = path.join(runDir, "plan.json");
+    fs.writeFileSync(planPath, JSON.stringify(plan, null, 2) + "\n", "utf8");
 
     const output = {
         runDir,
-        jobs: jobs.map(({ id, variant, task, run, workspace, prompt }) => ({
+        planFile: planPath,
+        jobs: jobs.map(({ id, variant, task, run, workspace }) => ({
             id,
             variant,
             task,
             run,
             workspace,
-            prompt,
         })),
     };
     return { plan, output };

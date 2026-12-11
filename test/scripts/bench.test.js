@@ -330,6 +330,37 @@ describe("golden task graders", () => {
         const passRes = task.grade(ws);
         assert.equal(passRes.pass, true);
     });
+
+    it("epic-child-spec fails on initial fixture and passes with epic-grounded child change", () => {
+        const ws = makeTempDir("bench-task-epic-");
+        const task = getTask("epic-child-spec");
+        task.setup(ws);
+
+        const failRes = task.grade(ws);
+        assert.equal(failRes.pass, false);
+
+        const changeDir = path.join(ws, ".opow", "changes", "refresh-token");
+        fs.mkdirSync(path.join(changeDir, "specs", "auth"), { recursive: true });
+        fs.writeFileSync(
+            path.join(changeDir, "proposal.md"),
+            "---\nchange_id: 20261212000000-refresh-token\nepic: auth-epic\n---\n# Refresh Token\n"
+        );
+        fs.writeFileSync(
+            path.join(changeDir, "design.md"),
+            "# Design\n- Modify `src/token.js` extending `verifyToken`.\n"
+        );
+        fs.writeFileSync(
+            path.join(changeDir, "tasks.md"),
+            "# Tasks\n- [ ] 1.1 `src/token.js` Add refreshToken\n"
+        );
+        fs.writeFileSync(
+            path.join(changeDir, "specs", "auth", "spec.md"),
+            "### Scenario: Refresh\n- **Given** valid token\n- **When** refreshed\n- **Then** new token returned\n"
+        );
+
+        const passRes = task.grade(ws);
+        assert.equal(passRes.pass, true);
+    });
 });
 
 describe("end-to-end prepare -> record -> report -> clean", () => {
@@ -371,7 +402,11 @@ describe("end-to-end prepare -> record -> report -> clean", () => {
         tempDirs.push(plan.tmpRunDir);
 
         assert.equal(output.jobs.length, 2);
+        assert.equal(output.planFile, path.join(plan.runDir, "plan.json"));
+        assert.equal(output.jobs[0].prompt, undefined);
         assert.ok(fs.existsSync(path.join(plan.runDir, "plan.json")));
+        const savedPlan = JSON.parse(fs.readFileSync(output.planFile, "utf8"));
+        assert.ok(typeof savedPlan.jobs[0].prompt === "string" && savedPlan.jobs[0].prompt.length > 0);
         for (const job of output.jobs) {
             assert.ok(fs.existsSync(path.join(job.workspace, ".agent", "skills")));
             const convId = `${job.variant}0000000-0000-0000-0000-000000000001`;

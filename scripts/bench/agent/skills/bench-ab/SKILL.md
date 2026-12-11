@@ -16,7 +16,7 @@ Run an isolated A/B benchmark comparing two opow variants (default: `HEAD` vs un
    ```
    - If the command fails because `--project` is missing `--prompt`, ask the user for the task prompt and re-run.
    - If it fails for any other reason (e.g., no changes in `bin/`, `src/`, `package.json`), report the error to the user and stop.
-   - Parse the JSON stdout `{ runDir, jobs: [{ id, variant, task, run, workspace, prompt }] }`.
+   - Parse the compact JSON stdout `{ runDir, planFile, jobs: [{ id, variant, task, run, workspace }] }` and read full `jobs[].prompt` values from `planFile` (`<runDir>/plan.json`).
 
 2. **Spawn subagents**:
    - Launch jobs via `invoke_subagent` with `TypeName: "self"`, `Role: "Bench <job.id>"`, `Prompt: job.prompt`, up to 6 in parallel.
