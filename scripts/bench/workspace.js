@@ -110,7 +110,12 @@ function prepareWorkspace({ variantSrc, wsDir, task = null, projectPath = null, 
     } else if (task) {
         task.setup(wsDir);
     } else {
-        throw new Error("prepareWorkspace requires either task or projectPath");
+        fs.writeFileSync(path.join(wsDir, "README.md"), "# Bench Workspace\n", "utf8");
+        childProcess.execFileSync("git", ["init", "-b", "main"], { cwd: wsDir, stdio: ["ignore", "pipe", "pipe"] });
+        childProcess.execFileSync("git", ["config", "user.email", "bench@example.com"], { cwd: wsDir, stdio: ["ignore", "pipe", "pipe"] });
+        childProcess.execFileSync("git", ["config", "user.name", "Benchmark"], { cwd: wsDir, stdio: ["ignore", "pipe", "pipe"] });
+        childProcess.execFileSync("git", ["add", "."], { cwd: wsDir, stdio: ["ignore", "pipe", "pipe"] });
+        childProcess.execFileSync("git", ["commit", "-m", "chore: bench baseline"], { cwd: wsDir, stdio: ["ignore", "pipe", "pipe"] });
     }
 
     const cliPath = path.join(variantSrc, "bin", "cli.js");

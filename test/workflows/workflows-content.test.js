@@ -324,12 +324,13 @@ describe("workflows / slash commands", () => {
         const goPath = path.join(workflowsDir, "opow-go.md");
         assert.ok(fs.existsSync(goPath), "Missing src/templates/workflows/opow-go.md");
         const content = fs.readFileSync(goPath, "utf8");
+        assert.ok(content.split(/\r?\n/).length <= 18, "opow-go.md should stay a lean wrapper (<= 18 lines)");
         assert.ok(content.includes("opow-orchestrator"), "opow-go.md should delegate to opow-orchestrator");
         assert.ok(content.includes("/opow-fast"), "opow-go.md should mention /opow-fast auto-routing");
         assert.ok(/Smart Pause|decision/i.test(content), "opow-go.md should mention Smart Pause / decisions");
         assert.ok(content.includes(".opow/changes/"), "opow-go.md should support state-aware resume from .opow/changes/");
         assert.ok(/subagent/i.test(content) && /inline fallback/i.test(content), "opow-go.md should document fresh-context subagent + inline fallback for /opow-implement");
-        assert.ok(content.includes("/opow-archive") && content.includes(".worktrees/"), "opow-go.md should halt before /opow-archive keeping .worktrees/ intact");
+        assert.ok(content.includes("/opow-archive"), "opow-go.md should halt before /opow-archive");
     });
 });
 

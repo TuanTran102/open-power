@@ -22,6 +22,7 @@ function install(targetArg) {
         console.log(`  Gitignore:    ✅ Already up to date`);
     }
 
+    let installedWorkflows = [];
     for (const target of targets) {
         const targetSkillsDir = target.getSkillsDir(projectDir);
         const targetWorkflowsDir = target.getWorkflowsDir(projectDir);
@@ -39,6 +40,7 @@ function install(targetArg) {
         }
 
         if (manifest.workflows && manifest.workflows.length > 0) {
+            installedWorkflows = manifest.workflows;
             console.log(`\n⚡ Installed ${manifest.workflows.length} Slash Commands / Workflows:`);
             for (const wf of manifest.workflows) {
                 console.log(`   - /${wf}`);
@@ -59,7 +61,10 @@ function install(targetArg) {
         console.log(`\nCommit: ${manifest.sourceCommit}`);
     }
 
-    console.log(`\n🎉 Done! Slash commands (/opow-init, /opow-explore, /opow-spec, /opow-plan, /opow-implement, /opow-archive, /opow-fast, /opow-sync-spec, /opow-retro) & skills are ready.`);
+    const slashList = installedWorkflows.length > 0
+        ? ` (${installedWorkflows.map((wf) => `/${wf}`).join(", ")})`
+        : "";
+    console.log(`\n🎉 Done! Slash commands${slashList} & skills are ready.`);
 }
 
 module.exports = { install };

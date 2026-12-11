@@ -6,6 +6,7 @@ const os = require("os");
 const path = require("path");
 
 const { parseArgs, cmdPrepare, cmdRecord, cmdReport, cmdClean } = require("../../scripts/benchmark");
+const { prepareWorkspace } = require("../../scripts/bench/workspace");
 const { exportVariant, changedFiles } = require("../../scripts/bench/git-src");
 const { parseSession } = require("../../scripts/bench/transcript");
 const { aggregate, renderMarkdown } = require("../../scripts/bench/report");
@@ -332,12 +333,34 @@ describe("golden task graders", () => {
 });
 
 describe("end-to-end prepare -> record -> report -> clean", () => {
+    it("prepareWorkspace initializes clean git repo when both task and projectPath are omitted", () => {
+        const repoRoot = path.resolve(__dirname, "../..");
+        const wsDir = makeTempDir("bench-prompt-only-");
+        tempDirs.push(wsDir);
+        const res = prepareWorkspace({
+            variantSrc: repoRoot,
+            wsDir,
+            task: null,
+            projectPath: null,
+            target: "antigravity",
+        });
+        assert.deepEqual(res.warnings, []);
+        assert.ok(fs.existsSync(path.join(wsDir, ".git")));
+        assert.ok(fs.existsSync(path.join(wsDir, "README.md")));
+        assert.ok(fs.existsSync(path.join(wsDir, ".agent", "skills")));
+    });
+
     it("prepares workspaces on repo, records convIds, and generates report.md", () => {
         const repoRoot = path.resolve(__dirname, "../..");
         const brainDir = makeTempDir("bench-e2e-brain-");
+        const headSha = require("child_process").execFileSync(
+            "git",
+            ["log", "-n", "1", "--format=%H", "--", "bin", "src", "package.json"],
+            { cwd: repoRoot, encoding: "utf8" }
+        ).trim();
         const { plan, output } = cmdPrepare({
-            base: "HEAD",
-            head: "WORKTREE",
+            base: `${headSha}~1`,
+            head: headSha,
             task: "bugfix-tdd",
             runs: 1,
             target: "antigravity",
