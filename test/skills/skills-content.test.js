@@ -154,5 +154,18 @@ describe("skills / content validation", () => {
         assert.ok(exploreContent.includes(".opow/repos.yaml"), "openspec-explore should reference .opow/repos.yaml");
         assert.ok(exploreContent.includes("<repo>/<domain>/spec.md") && exploreContent.includes("_shared/<contract>/spec.md"), "openspec-explore should document multi-repo and _shared specs");
     });
+
+    it("validates orchestrator skill exists and covers auto-routing, smart pause, resume, phase isolation, and lifecycle guard", () => {
+        const skillPath = path.join(__dirname, "../../src/skills/openspec/orchestrator/SKILL.md");
+        assert.ok(fs.existsSync(skillPath), "Missing src/skills/openspec/orchestrator/SKILL.md");
+        const content = fs.readFileSync(skillPath, "utf8");
+        assert.ok(content.includes("name: orchestrator"), "orchestrator/SKILL.md should have name: orchestrator");
+        assert.ok(content.includes("/opow-fast") && content.includes("< 3") && content.includes("Epic Mode"), "orchestrator should cover auto-routing (/opow-fast, < 3, Epic Mode)");
+        assert.ok(content.includes("Frontier") && /facts?/i.test(content) && /decisions?/i.test(content), "orchestrator should distinguish facts vs Frontier decisions");
+        assert.ok(/breaking|high-risk/i.test(content) && /blocker/i.test(content), "orchestrator should pause on breaking/high-risk changes or blockers");
+        assert.ok(content.includes(".opow/changes/") && content.includes("plan_status: ready"), "orchestrator should support state-aware resume via .opow/changes/ and plan_status: ready");
+        assert.ok(/subagent/i.test(content) && /fresh[- ]context/i.test(content) && /inline fallback/i.test(content), "orchestrator should enforce Phase Isolation with fresh-context subagent and inline fallback");
+        assert.ok(content.includes("/opow-implement") && content.includes("/opow-archive") && content.includes(".worktrees/"), "orchestrator should enforce OpenSpec Lifecycle Guard before /opow-archive");
+    });
 });
 

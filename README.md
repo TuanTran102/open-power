@@ -141,12 +141,13 @@ opow uninstall -a
   │                                                   │
   └─────────────────── /opow-sync-spec ───────────────┘
 
-(Optional standalone spike/probe: /opow-explore | Fast-track bugfix <3 files: /opow-fast | Session retro: /opow-retro)
+(Optional standalone spike/probe: /opow-explore | Fast-track bugfix <3 files: /opow-fast | End-to-end autopilot: /opow-go | Session retro: /opow-retro)
 ```
 
 | Slash Command | Purpose | Underlying Skills |
 |---|---|---|
 | **`/opow-init`** *(Optional Day 0)* | Bootstrap `.opow/project.md` (< 80 lines: Vision, Tech Stack, Constitution) and optional initial epic `.opow/epics/v1-mvp.md` with optional greenfield scaffold | `opow-brainstorming` |
+| **`/opow-go [task]`** *(Autopilot)* | Auto-route (`/opow-fast` vs full flow) and orchestrate `spec → plan → implement` (implement in fresh-context subagent with inline fallback), pausing only for decisions, high-risk changes, or blockers | `opow-orchestrator` |
 | **`/opow-spec [name]`** | Selectively load `.opow/specs/<domain>/spec.md`, audit codebase (`opow-openspec-explore`), run Frontier Grilling, decompose large epics into `.opow/epics/<epic-slug>.md` (Epic Mode), or create `.opow/changes/<name>/` (`proposal`, `design`, `tasks`, delta `specs/`) | `opow-brainstorming`, `opow-openspec-explore`, `opow-spec-driven-development` |
 | **`/opow-plan [name]`** | Enrich `.opow/changes/<name>/tasks.md` in-place into an atomic TDD task graph (`Blocked by`) | `opow-writing-plans` |
 | **`/opow-implement`** | Set up isolated workspace (`.worktrees/<name>`), execute ready frontier tasks with strict TDD & Subagents, and run tests, Delta AC check, and Two-Axis Parallel Review | `opow-using-git-worktrees`, `opow-test-driven-development`, `opow-subagent-driven-development`, `opow-verification-before-completion` |

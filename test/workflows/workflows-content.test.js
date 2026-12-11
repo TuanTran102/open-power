@@ -6,7 +6,7 @@ const path = require("path");
 describe("workflows / slash commands", () => {
     const workflowsDir = path.join(__dirname, "../../src/templates/workflows");
 
-    it("contains all 9 standard opow-prefixed workflows", () => {
+    it("contains all 10 standard opow-prefixed workflows", () => {
         const requiredWorkflows = [
             "opow-init.md",
             "opow-explore.md",
@@ -17,6 +17,7 @@ describe("workflows / slash commands", () => {
             "opow-fast.md",
             "opow-sync-spec.md",
             "opow-retro.md",
+            "opow-go.md",
         ];
         for (const wf of requiredWorkflows) {
             const wfPath = path.join(workflowsDir, wf);
@@ -317,6 +318,18 @@ describe("workflows / slash commands", () => {
         assert.ok(archiveContent.includes("depends_on") && archiveContent.includes("default_branch"), "opow-archive.md should merge affected repos in depends_on order");
         assert.ok(archiveContent.toLowerCase().includes("halt"), "opow-archive.md should halt immediately on conflict or test failure");
         assert.ok(archiveContent.includes("git -C") && archiveContent.includes("worktree remove"), "opow-archive.md should remove centralized worktrees via git -C");
+    });
+
+    it("opow-go workflow delegates to opow-orchestrator with auto-routing, smart pause, resume, phase isolation, and lifecycle guard", () => {
+        const goPath = path.join(workflowsDir, "opow-go.md");
+        assert.ok(fs.existsSync(goPath), "Missing src/templates/workflows/opow-go.md");
+        const content = fs.readFileSync(goPath, "utf8");
+        assert.ok(content.includes("opow-orchestrator"), "opow-go.md should delegate to opow-orchestrator");
+        assert.ok(content.includes("/opow-fast"), "opow-go.md should mention /opow-fast auto-routing");
+        assert.ok(/Smart Pause|decision/i.test(content), "opow-go.md should mention Smart Pause / decisions");
+        assert.ok(content.includes(".opow/changes/"), "opow-go.md should support state-aware resume from .opow/changes/");
+        assert.ok(/subagent/i.test(content) && /inline fallback/i.test(content), "opow-go.md should document fresh-context subagent + inline fallback for /opow-implement");
+        assert.ok(content.includes("/opow-archive") && content.includes(".worktrees/"), "opow-go.md should halt before /opow-archive keeping .worktrees/ intact");
     });
 });
 
