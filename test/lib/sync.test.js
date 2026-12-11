@@ -394,11 +394,11 @@ describe("sync & target lifecycle", () => {
         const result = ensureGitignore(tempDir);
         assert.equal(result.created, true);
         assert.equal(result.updated, false);
-        assert.equal(result.addedPatterns.length, 9);
+        assert.equal(result.addedPatterns.length, 8);
         assert.ok(fs.existsSync(result.gitignorePath));
         const content = fs.readFileSync(result.gitignorePath, "utf8");
         assert.ok(content.includes("# Open-Power & AI Agents"));
-        assert.ok(content.includes(".opow/"));
+        assert.equal(content.includes(".opow/"), false);
         assert.ok(content.includes(".agent/"));
         assert.ok(content.includes(".cline/"));
         assert.ok(content.includes(".clinerules/"));
@@ -411,17 +411,19 @@ describe("sync & target lifecycle", () => {
 
     it("ensureGitignore appends only missing patterns and preserves existing content", () => {
         const gitignorePath = path.join(tempDir, ".gitignore");
-        fs.writeFileSync(gitignorePath, "node_modules/\n.env\n.opow/\n");
+        fs.writeFileSync(gitignorePath, "node_modules/\n.env\n.cline/\n");
 
         const result = ensureGitignore(tempDir);
         assert.equal(result.created, false);
         assert.equal(result.updated, true);
+        assert.equal(result.addedPatterns.includes(".cline/"), false);
         assert.equal(result.addedPatterns.includes(".opow/"), false);
         assert.ok(result.addedPatterns.includes(".agent/"));
         assert.ok(result.addedPatterns.includes(".worktrees/"));
 
         const content = fs.readFileSync(gitignorePath, "utf8");
-        assert.ok(content.startsWith("node_modules/\n.env\n.opow/\n"));
+        assert.ok(content.startsWith("node_modules/\n.env\n.cline/\n"));
+        assert.equal(content.includes(".opow/"), false);
         assert.ok(content.includes(".agent/"));
         assert.ok(content.includes(".worktrees/"));
     });

@@ -46,7 +46,7 @@ describe("commands / install", () => {
             assert.ok(fs.existsSync(path.join(tempDir, ".agent", "skills")));
             assert.ok(fs.existsSync(path.join(tempDir, ".gitignore")));
             const gitignoreContent = fs.readFileSync(path.join(tempDir, ".gitignore"), "utf8");
-            assert.ok(gitignoreContent.includes(".opow/"));
+            assert.equal(gitignoreContent.includes(".opow/"), false);
             assert.ok(gitignoreContent.includes(".worktrees/"));
             assert.ok(fs.existsSync(path.join(tempDir, ".clinerules", "brief.md")));
             assert.match(fs.readFileSync(path.join(tempDir, ".clinerules", "brief.md"), "utf8"), /\bbe brief\b/i);

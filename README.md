@@ -37,7 +37,7 @@ CLI to install and auto-update **Superpowers skills** and **OpenSpec standards**
   - `openspec-sync`: Audits codebase modifications or Git diff to detect spec drift and reverse-sync changes into OpenSpec.
   - `spec-driven-development`: Guides drafting delta specs, managing the Propose ➔ Apply ➔ Archive lifecycle, and designing UI mockups via Pencil (pen.dev) MCP.
 - **Automatic .gitignore & Conciseness Rules**:
-  - Automatically provisions `.gitignore` entries for `.opow/`, `.worktrees/`, and all AI agent directories.
+  - Automatically provisions `.gitignore` entries for `.worktrees/` and all AI agent directories.
   - Configures concise response rules (`be brief`) for Antigravity (`.agent/rules/brief.md`), Cline (`.clinerules`), Claude Code (`CLAUDE.md`), and Codex (`AGENTS.md`) without overwriting existing guidelines.
 - **Offline & Deterministic (Vendored Bundled Skills)**:
   - 100% offline installation & updates directly from bundled skills package (`src/skills/upstream/` and `src/skills/openspec/`).

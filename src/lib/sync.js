@@ -382,7 +382,6 @@ function removeOpowWorkspace(projectDir = process.cwd()) {
  * Default gitignore patterns for Open-Power and supported AI coding agents.
  */
 const DEFAULT_GITIGNORE_PATTERNS = [
-    ".opow/",
     ".agent/",
     ".cline/",
     ".clinerules/",
