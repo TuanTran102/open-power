@@ -58,3 +58,12 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
      - If all items are now `[x]`, delete `.opow/epics/<epic-slug>.md` (and remove `.opow/epics/` if empty) so `.opow/epics/` only holds active epics (history remains in git and Living Specs).
    - If `.opow/project.md` exists and this change altered Tech Stack, Architecture Boundaries, or Build/Test/Lint commands, update `.opow/project.md` (keep strictly `< 80 lines`).
    - Inform the user that the change has been successfully integrated into the system's Living Specs and main branch.
+
+## Epic Archive Mode (Completed Epic Worktree)
+When archiving a completed epic (`.worktrees/epic-<epic-slug>` where all items in `.opow/epics/<epic-slug>.md` are `[x]`, or when invoked with `<epic-slug>`):
+1. **Merge Epic Branch into `main` / `<default_branch>`**:
+   - **Single-Repo / Monorepo**: Switch to `main` on the primary workspace, run `git merge epic/<epic-slug>`, and verify affected-package / full test suite passes on `main`.
+   - **Multi-Repo Hub** (`.opow/repos.yaml`): In `depends_on` order, checkout `<default_branch>` via `git -C <repo-path> checkout <default_branch>`, merge `epic/<epic-slug>`, and run `test_cmd` (halt immediately on conflict or test failure).
+2. **Clean Up Epic Worktree, Branch & Epic File**:
+   - Remove epic worktree and branch (`git worktree remove .worktrees/epic-<epic-slug>` and `git branch -d epic/<epic-slug>`, or `git -C <repo-path> worktree remove <hub>/.worktrees/<repo-name>/epic-<epic-slug>` + `git -C <repo-path> branch -d epic/<epic-slug>`).
+   - Delete `.opow/epics/<epic-slug>.md` (and remove `.opow/epics/` if empty).

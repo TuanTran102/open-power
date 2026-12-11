@@ -332,6 +332,34 @@ describe("workflows / slash commands", () => {
         assert.ok(/subagent/i.test(content) && /inline fallback/i.test(content), "opow-go.md should document fresh-context subagent + inline fallback for /opow-implement");
         assert.ok(content.includes("/opow-archive"), "opow-go.md should halt before /opow-archive");
     });
+
+    it("workflows support epic branch worktree, child auto-archive into epic branch, and final epic archive", () => {
+        const specContent = fs.readFileSync(path.join(workflowsDir, "opow-spec.md"), "utf8");
+        assert.ok(
+            specContent.includes(".worktrees/epic-<epic-slug>"),
+            "opow-spec.md should read codebase and .opow/specs/ from .worktrees/epic-<epic-slug> for active epic child changes"
+        );
+
+        const implContent = fs.readFileSync(path.join(workflowsDir, "opow-implement.md"), "utf8");
+        assert.ok(
+            implContent.includes(".worktrees/epic-<epic-slug>") && implContent.includes("epic/<epic-slug>"),
+            "opow-implement.md should set up .worktrees/epic-<epic-slug> on epic/<epic-slug>"
+        );
+        assert.ok(
+            implContent.includes("epic/<epic-slug>...HEAD"),
+            "opow-implement.md should diff epic/<epic-slug>...HEAD for epic child review"
+        );
+        assert.ok(
+            /auto-archive/i.test(implContent) && implContent.includes("[x]") && implContent.includes("feat/<change-id>"),
+            "opow-implement.md should auto-archive epic child changes into epic/<epic-slug> and clean up feat/<change-id>"
+        );
+
+        const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
+        assert.ok(
+            archiveContent.includes("epic/<epic-slug>") && archiveContent.includes(".worktrees/epic-<epic-slug>"),
+            "opow-archive.md should support final Epic Archive merging epic/<epic-slug> into main and cleaning up .worktrees/epic-<epic-slug>"
+        );
+    });
 });
 
 

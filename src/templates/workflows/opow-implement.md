@@ -18,9 +18,10 @@ description: Execute the implementation plan using strict TDD and Subagents, the
      ```
    - **Single-Repo / Monorepo**: If not isolated (`GIT_DIR == GIT_COMMON`), immediately create and switch:
      1. Verify `.worktrees` is ignored: `git check-ignore -q .worktrees/ || (echo ".worktrees/" >> .gitignore && git commit -am "chore: ignore .worktrees")`
-     2. Create worktree: `git worktree add .worktrees/<change-name> -b feat/<change-name>`
+     2. **Epic Child Worktree**: If `proposal.md` declares `epic: <epic-slug>`, first ensure `.worktrees/epic-<epic-slug>` exists on branch `epic/<epic-slug>` (`git worktree add .worktrees/epic-<epic-slug> -b epic/<epic-slug>` from `main` if missing), then create the child worktree branched from `epic/<epic-slug>`: `git worktree add .worktrees/<change-name> -b feat/<change-id> epic/<epic-slug>` (where `<change-id>` is `<change-name>`).
+     3. **Standard Worktree**: Otherwise, create worktree: `git worktree add .worktrees/<change-name> -b feat/<change-name>`
    - **Multi-Repo Hub** (when `.opow/repos.yaml` exists):
-     1. For each repo in `Affected Repos` (`design.md`), create centralized worktree via `git -C <repo-path> worktree add <hub>/.worktrees/<repo-name>/<change-id> -b feat/<change-id>` (never modifying child repo `.gitignore`).
+     1. For each repo in `Affected Repos` (`design.md`): if `proposal.md` declares `epic: <epic-slug>`, ensure `<hub>/.worktrees/<repo-name>/epic-<epic-slug>` exists on `epic/<epic-slug>` and branch `feat/<change-id>` from `epic/<epic-slug>`; otherwise create centralized worktree via `git -C <repo-path> worktree add <hub>/.worktrees/<repo-name>/<change-id> -b feat/<change-id>` (never modifying child repo `.gitignore`).
      2. Run each affected repo's `setup_cmd` (if needed) and baseline `test_cmd` inside `.worktrees/<repo-name>/<change-id>/` in `depends_on` order.
    - **CRITICAL CONSTRAINT**: ALL subsequent file edits, tool calls, and test executions MUST target `.worktrees/<change-name>/` (or `.worktrees/<repo-name>/<change-id>/` in multi-repo hubs). NEVER touch the root workspace during implementation.
    - Run baseline tests inside the worktree to verify clean state before proceeding (in monorepos, run the affected-package scoped test command from `tasks.md` / `.opow/project.md`, falling back to the full suite for single-package repos).
@@ -56,14 +57,18 @@ description: Execute the implementation plan using strict TDD and Subagents, the
      - Open `.opow/changes/<change-name>/specs/*.spec.md`.
      - Walk through every single scenario (*Given - When - Then*) in the `ADDED` and `MODIFIED` sections.
    - **Two-Axis Parallel Code Review (Fresh Context)**:
-     - Compute `git diff main...HEAD` (plus untracked files via `git ls-files --others --exclude-standard`) inside `.worktrees/<change-name>/` (or per affected repo via `git -C .worktrees/<repo-name>/<change-id> diff <default_branch>...HEAD` in multi-repo hubs).
+     - Compute `git diff epic/<epic-slug>...HEAD` for epic child changes (`proposal.md` has `epic: <epic-slug>`) or `git diff main...HEAD` for standard changes (plus untracked files via `git ls-files --others --exclude-standard`) inside `.worktrees/<change-name>/` (or per affected repo via `git -C .worktrees/<repo-name>/<change-id> diff <epic-or-default-branch>...HEAD` in multi-repo hubs, using `<default_branch>` for standard changes).
      - Spawn **2 parallel subagents with fresh context windows** so neither pollutes the other or inherits implementer bias:
        1. **Spec Reviewer**: Compare the diff against `.opow/changes/<change-name>/specs/*.spec.md`. Report missing/partial requirements, scope creep (unrequested behavior), and misimplemented behavior, quoting spec lines.
        2. **Standards Reviewer**: Compare the diff against repo standards (`AGENTS.md`, `CODING_STANDARDS.md`, `.opow/project.md` if present, package-local `<package>/AGENTS.md` and `<package>/CODING_STANDARDS.md` in monorepos, and repo-local `<repo>/AGENTS.md` / `<repo>/CODING_STANDARDS.md` + `stack` conventions from `.opow/repos.yaml` in multi-repo hubs) plus the **Fowler smell baseline** (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Repo standards override the baseline; smells are judgement calls; skip what tooling already enforces.
      - Present `## Spec` and `## Standards` reports separately without merging or reranking. Resolve confirmed findings and re-run the affected-package (or full) test suite before handoff.
    - **Verify Living Spec Ready**: Confirm all delta requirements are implemented and ready to merge into `.opow/specs/`.
 
-7. **Handoff to Archive (DO NOT CLOSE WORKTREE)**:
-   - **CRITICAL**: DO NOT merge branches, delete, or clean up `.worktrees/<change-name>`.
-   - Keep the worktree intact for user review/UAT and inform the user that implementation and verification are complete and ready for `/opow-archive`.
+7. **Handoff to Archive or Epic Child Auto-Archive (DO NOT CLOSE MAIN/EPIC WORKTREE)**:
+   - **Epic Child Auto-Archive**: When `proposal.md` declares `epic: <epic-slug>`, after Step 6 passes (for both `/opow-go` and standalone `/opow-implement`), automatically archive the child change into `epic/<epic-slug>` inside `.worktrees/epic-<epic-slug>/` (or `.worktrees/<repo-name>/epic-<epic-slug>/` in multi-repo hubs):
+     1. Merge `feat/<change-id>` into `epic/<epic-slug>` inside `.worktrees/epic-<epic-slug>/` and run affected-package / full verification tests (halt immediately on merge conflict or test failure without deleting `.worktrees/<change-name>`).
+     2. Merge delta specs into `.opow/specs/` (syncing `Key Files / Code Map` from `design.md`) and update `README.md`/docs if needed on `epic/<epic-slug>`.
+     3. Delete `.opow/changes/<change-id>/`, tick `[x]` for this child in `.opow/epics/<epic-slug>.md`, commit on `epic/<epic-slug>`, and clean up the child worktree/branch (`git worktree remove .worktrees/<change-name>` and `git branch -d feat/<change-id>`).
+     4. **CRITICAL**: Preserve `.worktrees/epic-<epic-slug>` and branch `epic/<epic-slug>` intact, and **NEVER** merge `epic/<epic-slug>` into `main`. If all epic items are now `[x]`, report `.worktrees/epic-<epic-slug>` ready for user UAT and final `/opow-archive`.
+   - **Standard Change Handoff**: Otherwise (non-epic), DO NOT merge branches, delete, or clean up `.worktrees/<change-name>`. Keep the worktree intact for user review/UAT and inform the user that implementation and verification are complete and ready for `/opow-archive`.
 
