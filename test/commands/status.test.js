@@ -6,6 +6,16 @@ const os = require("os");
 const { status } = require("../../src/commands/status");
 const { install } = require("../../src/commands/install");
 
+function runSilent(fn) {
+    const origLog = console.log;
+    console.log = () => {};
+    try {
+        fn();
+    } finally {
+        console.log = origLog;
+    }
+}
+
 describe("commands / status", () => {
     let tempDir;
     let origCwd;
@@ -39,7 +49,7 @@ describe("commands / status", () => {
     });
 
     it("reports installed target details with workflow/skill ticks and missing item markers", () => {
-        install("claude");
+        runSilent(() => install("claude"));
 
         // Intentionally remove one workflow and one skill to test ✗ (missing) markers
         const missingWf = path.join(tempDir, ".claude", "commands", "opow-spec.md");

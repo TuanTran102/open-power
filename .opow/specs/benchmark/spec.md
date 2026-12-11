@@ -12,6 +12,9 @@ Provide a zero-dependency, one-command A/B benchmark orchestrator (`/bench` + `s
 - **Default mode**: Compares `HEAD` (A) vs uncommitted `WORKTREE` (B) across built-in golden tasks (`bugfix-tdd`, `feature-spec-plan`, `explore-impact`).
 - **Project mode (`--project <path>`)**: Copies an external project (respecting `.gitignore` + copying `.opow/` + symlinking `node_modules/`), installs opow variant A and B into isolated workspaces, and runs a user-provided `--prompt` (with optional `--check "<cmd>"`).
 - **Execution**: Orchestrated by the active Antigravity agent via `bench-ab` skill (`invoke_subagent` with `TypeName: "self"`), with transcripts parsed recursively from `~/.gemini/antigravity/brain/<convId>/.system_generated/logs/transcript.jsonl`.
+- **Key Files / Code Map**:
+  - **Source Files**: `scripts/benchmark.js`, `scripts/bench/git-src.js`, `scripts/bench/static.js`, `scripts/bench/tasks.js`, `scripts/bench/workspace.js`
+  - **Test Files**: `test/scripts/bench.test.js`
 
 ## 2. Requirements & Capabilities
 

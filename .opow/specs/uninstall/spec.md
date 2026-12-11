@@ -3,6 +3,9 @@
 ## 1. Domain Overview
 - **Purpose**: Safe uninstallation of target agent skills and smart cleanup/preservation of OpenSpec workspaces.
 - **Owner / Subsystem**: `src/commands/uninstall.js`, `src/lib/sync.js`, `bin/cli.js`.
+- **Key Files / Code Map**:
+  - **Source Files**: `src/commands/uninstall.js`, `src/lib/sync.js`, `bin/cli.js`
+  - **Test Files**: `test/commands/uninstall.test.js`, `test/lib/sync.test.js`, `test/bin/cli.test.js`
 
 ## 2. Capabilities & Rules
 

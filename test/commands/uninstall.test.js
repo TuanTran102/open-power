@@ -7,6 +7,16 @@ const { uninstall } = require("../../src/commands/uninstall");
 const { install } = require("../../src/commands/install");
 const { ensureRepo } = require("../../src/lib/repo");
 
+function runSilent(fn) {
+    const origLog = console.log;
+    console.log = () => {};
+    try {
+        fn();
+    } finally {
+        console.log = origLog;
+    }
+}
+
 describe("commands / uninstall", () => {
     let tempDir;
     let origCwd;
@@ -24,7 +34,7 @@ describe("commands / uninstall", () => {
     });
 
     it("uninstalls installed targets successfully and prompts restart", () => {
-        install("claude");
+        runSilent(() => install("claude"));
 
         const logs = [];
         const origLog = console.log;
@@ -55,7 +65,7 @@ describe("commands / uninstall", () => {
     });
 
     it("auto-removes pristine .opow workspace when no user content exists", () => {
-        install("claude");
+        runSilent(() => install("claude"));
         assert.ok(fs.existsSync(path.join(tempDir, ".opow")));
 
         const logs = [];
@@ -72,7 +82,7 @@ describe("commands / uninstall", () => {
     });
 
     it("preserves .opow and outputs guidance when user specs exist", () => {
-        install("claude");
+        runSilent(() => install("claude"));
         fs.writeFileSync(path.join(tempDir, ".opow", "specs", "auth.spec.md"), "# Auth Spec");
 
         const logs = [];
@@ -91,7 +101,7 @@ describe("commands / uninstall", () => {
     });
 
     it("purges .opow when options.all is true even if user specs exist", () => {
-        install("claude");
+        runSilent(() => install("claude"));
         fs.writeFileSync(path.join(tempDir, ".opow", "specs", "auth.spec.md"), "# Auth Spec");
 
         const logs = [];

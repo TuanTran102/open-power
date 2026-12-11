@@ -2,6 +2,9 @@
 
 ## Overview
 Defines requirements for automatically configuring `.gitignore` (for `.worktrees/` and coding agent directories, while keeping `.opow/` tracked in Git) and provisioning template-driven agent rules (such as `brief.md`) for all supported coding agent platforms upon installation or update.
+- **Key Files / Code Map**:
+  - **Source Files**: `src/lib/sync.js`, `src/commands/install.js`, `src/commands/update.js`, `src/rules/brief.md`, `src/rules/openspec-lifecycle.md`
+  - **Test Files**: `test/lib/sync.test.js`, `test/commands/install.test.js`, `test/commands/update.test.js`
 
 ---
 

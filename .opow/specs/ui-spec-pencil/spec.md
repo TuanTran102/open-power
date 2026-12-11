@@ -3,6 +3,9 @@
 ## 1. Domain Overview
 - **Purpose**: System of record for UI visual specifications and Pencil (pen.dev) MCP integration in OpenSpec workflows and skills.
 - **Owner / Subsystem**: `src/skills/openspec/designing-with-pencil/`, `src/skills/openspec/spec-driven-development/`, and `src/templates/openspec/templates/`.
+- **Key Files / Code Map**:
+  - **Source Files**: `src/skills/openspec/designing-with-pencil/SKILL.md`, `src/skills/openspec/spec-driven-development/SKILL.md`, `src/templates/openspec/templates/design.md`
+  - **Test Files**: `test/skills/skills-content.test.js`, `test/templates/openspec-templates.test.js`
 
 ## 2. Capabilities & Rules
 

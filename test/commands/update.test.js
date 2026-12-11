@@ -6,6 +6,16 @@ const os = require("os");
 const { update } = require("../../src/commands/update");
 const { install } = require("../../src/commands/install");
 
+function runSilent(fn) {
+    const origLog = console.log;
+    console.log = () => {};
+    try {
+        fn();
+    } finally {
+        console.log = origLog;
+    }
+}
+
 describe("commands / update", () => {
     let tempDir;
     let origCwd;
@@ -22,7 +32,7 @@ describe("commands / update", () => {
     });
 
     it("updates installed targets from bundled package", () => {
-        install();
+        runSilent(() => install());
 
         const logs = [];
         const origLog = console.log;
@@ -42,7 +52,7 @@ describe("commands / update", () => {
     });
 
     it("updates specified target with explicit target argument", () => {
-        install("claude");
+        runSilent(() => install("claude"));
 
         const logs = [];
         const origLog = console.log;

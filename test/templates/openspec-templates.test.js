@@ -125,4 +125,19 @@ describe("templates / openspec", () => {
         const tasksContent = fs.readFileSync(path.join(templatesDir, "tasks.md"), "utf8");
         assert.ok(tasksContent.includes("Repo:"), "tasks.md should document optional Repo: tag for multi-repo tasks");
     });
+
+    it("keeps .opow/templates/ in sync with src/templates/openspec/templates/", () => {
+        const repoOpowTemplatesDir = path.join(__dirname, "../../.opow/templates");
+        assert.ok(fs.existsSync(repoOpowTemplatesDir), "Missing .opow/templates directory");
+
+        const srcFiles = fs.readdirSync(templatesDir).sort();
+        const opowFiles = fs.readdirSync(repoOpowTemplatesDir).sort();
+        assert.deepEqual(opowFiles, srcFiles, ".opow/templates file list differs from src/templates/openspec/templates");
+
+        for (const file of srcFiles) {
+            const srcContent = fs.readFileSync(path.join(templatesDir, file));
+            const opowContent = fs.readFileSync(path.join(repoOpowTemplatesDir, file));
+            assert.equal(opowContent.equals(srcContent), true, `Template drift detected in .opow/templates/${file}`);
+        }
+    });
 });
