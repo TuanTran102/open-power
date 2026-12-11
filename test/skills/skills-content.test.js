@@ -167,5 +167,20 @@ describe("skills / content validation", () => {
         assert.ok(/subagent/i.test(content) && /fresh[- ]context/i.test(content) && /inline fallback/i.test(content), "orchestrator should enforce Phase Isolation with fresh-context subagent and inline fallback");
         assert.ok(content.includes("/opow-implement") && content.includes("/opow-archive") && content.includes(".worktrees/"), "orchestrator should enforce OpenSpec Lifecycle Guard before /opow-archive");
     });
+
+    it("validates orchestrator and spec-driven-development support epic auto-loop, child auto-archive, and epic worktree guard", () => {
+        const orchPath = path.join(__dirname, "../../src/skills/openspec/orchestrator/SKILL.md");
+        const orchContent = fs.readFileSync(orchPath, "utf8");
+        assert.ok(orchContent.includes(".opow/epics/") && orchContent.includes("after:"), "orchestrator should resume .opow/epics/ and respect after: ordering");
+        assert.ok(/auto-loop|loop/i.test(orchContent) && orchContent.includes("[ ]") && orchContent.includes("[x]"), "orchestrator should auto-loop over unchecked [ ] epic child changes until all [x]");
+        assert.ok(orchContent.includes(".worktrees/epic-<epic-slug>") && orchContent.includes("epic/<epic-slug>"), "orchestrator should preserve .worktrees/epic-<epic-slug> before /opow-archive");
+
+        const sddPath = path.join(__dirname, "../../src/skills/openspec/spec-driven-development/SKILL.md");
+        const sddContent = fs.readFileSync(sddPath, "utf8");
+        assert.ok(
+            sddContent.includes(".worktrees/epic-<epic-slug>") && sddContent.includes("epic/<epic-slug>") && /auto-archive/i.test(sddContent),
+            "spec-driven-development should document epic worktree, epic/<epic-slug>, and child auto-archive"
+        );
+    });
 });
 
