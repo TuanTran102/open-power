@@ -141,7 +141,7 @@ opow uninstall -a
   │                                                   │
   └─────────────────── /opow-sync-spec ───────────────┘
 
-(Optional standalone spike/probe: /opow-explore | Fast-track bugfix <3 files: /opow-fast | End-to-end autopilot: /opow-go | Session retro: /opow-retro)
+(Optional standalone spike/probe: /opow-explore | Fast-track ≤ 3 source files: /opow-fast | End-to-end autopilot: /opow-go | Session retro: /opow-retro)
 ```
 
 | Slash Command | Purpose | Underlying Skills |
@@ -152,7 +152,7 @@ opow uninstall -a
 | **`/opow-plan [name]`** | Enrich `.opow/changes/<name>/tasks.md` in-place into an atomic TDD task graph (`Blocked by`) | `opow-writing-plans` |
 | **`/opow-implement`** | Set up isolated workspace (`.worktrees/<name>`), execute ready frontier tasks with strict TDD & Subagents, and run tests, Delta AC check, and Two-Axis Parallel Review | `opow-using-git-worktrees`, `opow-test-driven-development`, `opow-subagent-driven-development`, `opow-verification-before-completion` |
 | **`/opow-archive`** | Merge delta specs & sync `Key Files / Code Map` into Living Specs (`.opow/specs/`), merge code into main, clean up worktree, delete completed change folder, and tick/clean up `.opow/epics/<epic-slug>.md` | `opow-spec-driven-development` |
-| **`/opow-fast`** *(Fast-Track)* | Fast-track bugfixes and small changes (<3 source files) inside an isolated git worktree using systematic debugging, TDD, and minimal delta tracking without `proposal.md`/`design.md`, preserved for review until `/opow-archive` | `opow-systematic-debugging`, `opow-using-git-worktrees`, `opow-test-driven-development`, `opow-verification-before-completion` |
+| **`/opow-fast`** *(Fast-Track)* | Fast-track bugfixes and small enhancements (≤ 3 source files in the same domain/package, excluding tests) inside an isolated git worktree using inline TDD/verification guardrails, on-demand skills, and minimal delta tracking without `proposal.md`/`design.md`, preserved for review until `/opow-archive` | `opow-systematic-debugging`, `opow-using-git-worktrees`, `opow-test-driven-development`, `opow-verification-before-completion` *(on demand)* |
 | **`/opow-explore`** *(Optional)* | Standalone fast spike to audit codebase, dependencies, and evaluate feasibility without scaffolding files | `opow-openspec-explore` |
 | **`/opow-sync-spec`** | Audit code drift or Git diff and reverse-sync into OpenSpec living specs or proposals | `opow-openspec-sync` |
 | **`/opow-retro`** *(Optional)* | Conduct a session retrospective after any phase to improve navigation pointers, automated checks, coding standards, and context economy | — |
