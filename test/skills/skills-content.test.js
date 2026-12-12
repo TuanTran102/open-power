@@ -183,5 +183,21 @@ describe("skills / content validation", () => {
             "spec-driven-development should document epic worktree, epic/<epic-slug>, and child auto-archive"
         );
     });
+
+    it("validates orchestrator and spec-driven-development enforce worktree isolation and lifecycle guard for /opow-fast", () => {
+        const orchPath = path.join(__dirname, "../../src/skills/openspec/orchestrator/SKILL.md");
+        const orchContent = fs.readFileSync(orchPath, "utf8");
+        assert.ok(
+            orchContent.includes("/opow-implement or /opow-fast") || (orchContent.includes("/opow-fast") && orchContent.includes("YYYYMMDDHHmmss-fast-<slug>")),
+            "orchestrator Step 5 Lifecycle Guard should cover /opow-fast worktrees before /opow-archive"
+        );
+
+        const sddPath = path.join(__dirname, "../../src/skills/openspec/spec-driven-development/SKILL.md");
+        const sddContent = fs.readFileSync(sddPath, "utf8");
+        assert.ok(
+            sddContent.includes("YYYYMMDDHHmmss-fast-<slug>") && sddContent.includes("/opow-archive"),
+            "spec-driven-development should document /opow-fast worktree isolation and /opow-archive handoff"
+        );
+    });
 });
 

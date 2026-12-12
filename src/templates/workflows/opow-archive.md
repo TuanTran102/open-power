@@ -8,21 +8,21 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
 
 ## Prerequisites
 
-- `/opow-implement` workflow (including its `opow-verification-before-completion` gate) has completed with **100% test pass rate** and all Delta Acceptance Criteria verified.
+- `/opow-implement` or `/opow-fast` workflow (including its `opow-verification-before-completion` gate) has completed with **100% test pass rate** and all Delta Acceptance Criteria verified (if applicable).
 
 ## Steps
 
 1. **Locate Change Artifacts**:
-   - Open `.opow/changes/YYYYMMDDHHmmss-<slug>/`.
-   - Read delta specs in `.opow/changes/YYYYMMDDHHmmss-<slug>/specs/`.
-   - Read `design.md` (specifically `## 3. Affected Files & Context Manifest`) to collect finalized source and test file paths.
+   - Open `.opow/changes/YYYYMMDDHHmmss-<slug>/` (or `YYYYMMDDHHmmss-fast-<slug>` for `/opow-fast`).
+   - Read delta specs in `.opow/changes/YYYYMMDDHHmmss-<slug>/specs/` if present.
+   - Read `design.md` (specifically `## 3. Affected Files & Context Manifest`) if present to collect finalized source and test file paths. (`/opow-fast` changes skip `proposal.md` and `design.md`, and internal bugfixes may have no `.opow/changes/<change-id>/` folder at all — in that case, locate `.worktrees/<change-id>` and branch `feat/<change-id>` directly.)
 
 2. **Merge into Living Specs (`.opow/specs/`)**:
-   - For each modified domain, update or create `.opow/specs/<domain>/spec.md` (monorepo: `.opow/specs/<package>/<domain>/spec.md`; multi-repo hub: `.opow/specs/<repo>/<domain>/spec.md`, `<repo>/<package>/<domain>/spec.md`, or `.opow/specs/_shared/<contract>/spec.md`):
+   - If delta specs exist in `.opow/changes/<change-id>/specs/`, for each modified domain, update or create `.opow/specs/<domain>/spec.md` (monorepo: `.opow/specs/<package>/<domain>/spec.md`; multi-repo hub: `.opow/specs/<repo>/<domain>/spec.md`, `<repo>/<package>/<domain>/spec.md`, or `.opow/specs/_shared/<contract>/spec.md`):
      - Apply `ADDED` requirements to the living spec.
      - Update `MODIFIED` requirements in the living spec.
      - Deprecate or remove `REMOVED` requirements from the living spec.
-     - Sync `Key Files / Code Map` from `design.md`'s `Affected Files & Context Manifest` (add newly created files, keep modified files current, remove deleted files) so future `/opow-spec` runs avoid broad repo searches.
+     - Sync `Key Files / Code Map` from `design.md`'s `Affected Files & Context Manifest` when `design.md` exists (or from modified/added files in `git diff` for `/opow-fast` changes) so future `/opow-spec` runs avoid broad repo searches.
      - Keep the living spec lean and focused on current active behavior (remove superseded rules; detailed history stays in git history).
 
 3. **Update User Documentation & README**:
@@ -50,7 +50,7 @@ description: Merge verified delta specs into living specs (.opow/specs/) and cle
         ```
 
 5. **Clean Up Change Folder**:
-   - Delete the completed folder `.opow/changes/YYYYMMDDHHmmss-<slug>/` (full history remains in git history via the `[<timestamp>]` commit prefix).
+   - If `.opow/changes/YYYYMMDDHHmmss-<slug>/` exists, delete the completed folder (full history remains in git history via the `[<timestamp>]` commit prefix).
 
 6. **Sign-off**:
    - If `proposal.md` specifies `epic: <epic-slug>` (or an active `.opow/epics/*.md` has a matching item), mark it `[x]` in `.opow/epics/<epic-slug>.md`:

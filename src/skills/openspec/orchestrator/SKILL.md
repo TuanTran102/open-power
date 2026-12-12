@@ -36,6 +36,6 @@ Isolate implementation from exploration/planning context:
 - **Blocker Pause**: If `/opow-implement` hits an unrecoverable blocker (missing env/credentials, unresolvable test failure), pause and surface the blocker to the user; resume on reply.
 
 ## 5. OpenSpec Lifecycle Guard (Hard-Gate)
-- Halt immediately once `/opow-implement` verification passes (or once all epic `[ ]` items are `[x]`).
-- **NEVER** merge `feat/<change-name>` (for non-epic changes) or `epic/<epic-slug>` into `main`, delete `.worktrees/<change-name>` (non-epic) / `.worktrees/epic-<epic-slug>` (epic), or run final `/opow-archive` automatically. (Epic child changes auto-archive into `epic/<epic-slug>` while preserving `.worktrees/epic-<epic-slug>`.)
-- Report summary, test results, and worktree path (`.worktrees/<change-name>` or `.worktrees/epic-<epic-slug>`), handing off to `/opow-archive`.
+- Halt immediately once `/opow-implement` or `/opow-fast` verification passes (or once all epic `[ ]` items are `[x]`).
+- **NEVER** merge `feat/<change-name>` (for standard or `YYYYMMDDHHmmss-fast-<slug>` changes) or `epic/<epic-slug>` into `main`, delete `.worktrees/<change-name>` / `.worktrees/epic-<epic-slug>`, update `.opow/specs/` from delta specs, or run final `/opow-archive` automatically. (Epic child changes auto-archive into `epic/<epic-slug>` while preserving `.worktrees/epic-<epic-slug>`.)
+- Report summary, test results, and worktree path (`.worktrees/<change-name>` or `.worktrees/epic-<epic-slug>`), handing off to `/opow-archive` after user review.

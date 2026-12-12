@@ -370,6 +370,23 @@ describe("workflows / slash commands", () => {
             "opow-archive.md should support final Epic Archive merging epic/<epic-slug> into main and cleaning up .worktrees/epic-<epic-slug>"
         );
     });
+
+    it("fast workflow isolates changes in a git worktree and defers merge, cleanup, and spec updates to /opow-archive", () => {
+        const fastContent = fs.readFileSync(path.join(workflowsDir, "opow-fast.md"), "utf8");
+        assert.ok(fastContent.includes("opow-using-git-worktrees"), "opow-fast.md should invoke opow-using-git-worktrees");
+        assert.ok(fastContent.includes(".worktrees/") && fastContent.includes("feat/"), "opow-fast.md should create an isolated worktree and feat/ branch");
+        assert.ok(fastContent.includes("YYYYMMDDHHmmss-fast-<slug>"), "opow-fast.md should use YYYYMMDDHHmmss-fast-<slug> change ID");
+        assert.ok(fastContent.includes("/opow-archive"), "opow-fast.md should preserve worktree & delta spec and hand off to /opow-archive");
+
+        const archiveContent = fs.readFileSync(path.join(workflowsDir, "opow-archive.md"), "utf8");
+        assert.ok(archiveContent.includes("/opow-fast"), "opow-archive.md should support archiving /opow-fast changes");
+
+        const lifecycleRule = fs.readFileSync(path.join(__dirname, "../../src/rules/openspec-lifecycle.md"), "utf8");
+        assert.ok(
+            lifecycleRule.includes("/opow-fast") && lifecycleRule.includes("/opow-archive"),
+            "openspec-lifecycle.md should preserve /opow-fast worktrees until /opow-archive"
+        );
+    });
 });
 
 
