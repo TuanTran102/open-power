@@ -160,7 +160,7 @@ describe("skills / content validation", () => {
         assert.ok(fs.existsSync(skillPath), "Missing src/skills/openspec/orchestrator/SKILL.md");
         const content = fs.readFileSync(skillPath, "utf8");
         assert.ok(content.includes("name: orchestrator"), "orchestrator/SKILL.md should have name: orchestrator");
-        assert.ok(content.includes("/opow-fast") && content.includes("< 3") && content.includes("Epic Mode"), "orchestrator should cover auto-routing (/opow-fast, < 3, Epic Mode)");
+        assert.ok(content.includes("/opow-fast") && (content.includes("≤ 3") || content.includes("<= 3")) && content.includes("Epic Mode"), "orchestrator should cover auto-routing (/opow-fast, <= 3, Epic Mode)");
         assert.ok(content.includes("Frontier") && /facts?/i.test(content) && /decisions?/i.test(content), "orchestrator should distinguish facts vs Frontier decisions");
         assert.ok(/breaking|high-risk/i.test(content) && /blocker/i.test(content), "orchestrator should pause on breaking/high-risk changes or blockers");
         assert.ok(content.includes(".opow/changes/") && content.includes("plan_status: ready"), "orchestrator should support state-aware resume via .opow/changes/ and plan_status: ready");

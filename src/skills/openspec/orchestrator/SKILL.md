@@ -17,7 +17,7 @@ Inspect root `.opow/changes/YYYYMMDDHHmmss-<slug>/` and root `.opow/epics/` (alw
 
 ## 2. Automatic Lane Routing
 Assess scope before scaffolding change artifacts:
-- **Fast-Track (`< 3` source files, no architectural/API/contract impact)**: Route directly to `/opow-fast` unless the user explicitly requested a full spec.
+- **Fast-Track (`≤ 3` source files in the same domain/package, excluding test files, no architectural/API/contract impact)**: Route directly to `/opow-fast` unless the user explicitly requested a full spec.
 - **Too Large / Multi-Domain**: Propose **Epic Mode** via `/opow-spec`, create `.opow/epics/<epic-slug>.md` in the root (base) workspace, present it, and **pause** for approval. Once approved, run the **Epic Auto-Loop**: sequentially execute each unchecked `[ ]` child change in root `.opow/changes/` respecting `after:` dependencies through `spec → plan → implement` (with code and archived `.opow/specs/` isolated in `.worktrees/epic-<epic-slug>` on `epic/<epic-slug>`), pausing **only** on Smart Pause triggers.
 - **Standard Feature / Change**: Run the full `spec → plan → implement` pipeline below.
 

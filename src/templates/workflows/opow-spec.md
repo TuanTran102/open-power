@@ -5,7 +5,7 @@ description: Author a structured OpenSpec change proposal (proposal.md, design.m
 # Spec Workflow (/opow-spec)
 
 **Purpose**: Audit the codebase and author a structured OpenSpec change proposal in `.opow/changes/YYYYMMDDHHmmss-<slug>/` before writing any code.
-> **Fast-Track Lane**: For small bugfixes or scoped changes touching < 3 source files with no architectural/contract impact, use `/opow-fast` instead of full `/opow-spec`.
+> **Fast-Track Lane**: For small bugfixes or scoped enhancements touching ≤ 3 source files in the same domain/package (excluding test files) with no architectural/contract impact, use `/opow-fast` instead of full `/opow-spec`.
 
 ## Steps
 

@@ -93,12 +93,16 @@ describe("workflows / slash commands", () => {
         assert.ok(!content.includes(".opow/plans/"), "opow-implement.md should not reference .opow/plans/");
     });
 
-    it("fast workflow enforces <3 files fast-track debugging, TDD, and escalation without proposal/design", () => {
+    it("fast workflow enforces <= 3 source files guard, on-demand skills, bug/enhancement split, and .opow/project.md test lookup without proposal/design", () => {
         const content = fs.readFileSync(path.join(workflowsDir, "opow-fast.md"), "utf8");
-        assert.ok(content.includes("opow-systematic-debugging"), "opow-fast.md should invoke opow-systematic-debugging");
-        assert.ok(content.includes("opow-test-driven-development"), "opow-fast.md should invoke opow-test-driven-development");
-        assert.ok(content.includes("opow-verification-before-completion"), "opow-fast.md should invoke opow-verification-before-completion");
-        assert.ok(content.includes("< 3") || content.includes("<3"), "opow-fast.md should enforce < 3 source files scope");
+        assert.ok(content.includes("opow-systematic-debugging"), "opow-fast.md should reference opow-systematic-debugging");
+        assert.ok(content.includes("opow-test-driven-development"), "opow-fast.md should reference opow-test-driven-development");
+        assert.ok(content.includes("opow-verification-before-completion"), "opow-fast.md should reference opow-verification-before-completion");
+        assert.ok(/on[- ]demand/i.test(content), "opow-fast.md should load skills on demand with inline guardrails");
+        assert.ok((content.includes("≤ 3") || content.includes("<= 3")) && content.includes("> 3"), "opow-fast.md should enforce <= 3 source files scope and escalate on > 3");
+        assert.ok(/excluding test/i.test(content), "opow-fast.md should exclude test files from the source file limit");
+        assert.ok(/enhancement/i.test(content) && /Key Files \/ Code Map/i.test(content), "opow-fast.md should support small enhancement / obvious fix without systematic debugging");
+        assert.ok(content.includes(".opow/project.md") && content.includes("Affected Test"), "opow-fast.md should read Affected Test from .opow/project.md when present");
         assert.ok(content.includes("/opow-spec"), "opow-fast.md should escalate to /opow-spec when scope grows");
         assert.ok(content.includes("proposal.md") && content.includes("design.md"), "opow-fast.md should explicitly skip proposal.md/design.md");
     });
