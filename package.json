@@ -14,6 +14,7 @@
     "scripts": {
         "start": "node bin/cli.js",
         "test": "node --test",
+        "test:brief": "node --test --test-reporter=dot",
         "sync:upstream": "node scripts/sync-upstream.js",
         "bench": "node scripts/benchmark.js",
         "bench:link": "node scripts/benchmark.js link"

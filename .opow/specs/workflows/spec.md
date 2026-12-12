@@ -1,7 +1,7 @@
 ---
 domain: workflows
 status: active
-last_updated: 2026-12-12T20:58:00+07:00
+last_updated: 2026-12-12T21:00:00+07:00
 ---
 
 # Living Spec: Workflows & Spec-Driven Development
@@ -209,13 +209,13 @@ The `/opow-implement` workflow SHALL mandate that when dispatching subagents, th
 ```
 
 ### Capability: Plan Archiving & Lifecycle Cleanup in /opow-archive
-The `/opow-archive` workflow finalizes a completed change by merging living specs, recording changelog history, merging the git branch to main, removing the isolated worktree, and moving `.opow/changes/YYYYMMDDHHmmss-<slug>/` (including the enriched `tasks.md` plan) to `.opow/archive/YYYYMMDDHHmmss-<slug>/`.
+The `/opow-archive` workflow finalizes a completed change by merging living specs (when delta specs exist), syncing `Key Files / Code Map`, merging the git branch to main, removing the isolated worktree and branch, and deleting `.opow/changes/YYYYMMDDHHmmss-<slug>/` if present (history remains in git via the `[<timestamp>]` commit prefix; no `.opow/archive/` or changelog).
 
 ```markdown
 ### Scenario: Archiving a completed change with in-place tasks.md plan
 - **Given**: A completed change with artifacts (including enriched `tasks.md`) in `.opow/changes/YYYYMMDDHHmmss-<slug>/`
 - **When**: The developer or agent executes the `/opow-archive` workflow
-- **Then**: The change folder (including `tasks.md`) is moved to `.opow/archive/YYYYMMDDHHmmss-<slug>/`
+- **Then**: Delta specs are merged into `.opow/specs/`, the branch is merged to `main`, the worktree is removed, and `.opow/changes/YYYYMMDDHHmmss-<slug>/` is deleted
 ```
 
 ### Capability: Monorepo Support (Nested Specs, Workspace Detection & Scoped Verification)
@@ -295,7 +295,7 @@ All standard workflows are defined and distributed with the `opow-` prefix:
 1. `opow-spec.md` (`/opow-spec`): Selective & progressive Living Spec read-first, integrated exploration, context manifest grounding, and timestamp-prefixed spec creation (`YYYYMMDDHHmmss-<slug>`).
 2. `opow-plan.md` (`/opow-plan`): In-place atomic TDD plan enrichment of `.opow/changes/YYYYMMDDHHmmss-<slug>/tasks.md` inheriting concrete file links.
 3. `opow-implement.md` (`/opow-implement`): TDD implementation with mandatory Git worktree isolation hard-gate, bounded subagent handoff, final verification gate (`opow-verification-before-completion`), and `[<timestamp>]` commit prefix.
-4. `opow-archive.md` (`/opow-archive`): Living spec merge, `Key Files / Code Map` sync from `design.md`, changelog recording, worktree removal, and change folder archiving.
+4. `opow-archive.md` (`/opow-archive`): Living spec merge, `Key Files / Code Map` sync, branch merge, worktree removal, and change folder cleanup.
 5. `opow-fast.md` (`/opow-fast`): Fast-track bugfixes and <3-file changes inside an isolated git worktree (`YYYYMMDDHHmmss-fast-<slug>`) using `opow-systematic-debugging`, TDD, and minimal delta tracking without `proposal.md`/`design.md`, handing off to `/opow-archive`.
 6. `opow-explore.md` (`/opow-explore`): Optional standalone spike probe (checks `.opow/specs/` first with selective & progressive reading).
 7. `opow-sync-spec.md` (`/opow-sync-spec`): Code drift detection and reverse spec synchronization.
