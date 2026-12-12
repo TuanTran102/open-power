@@ -174,6 +174,7 @@ describe("skills / content validation", () => {
         assert.ok(orchContent.includes(".opow/epics/") && orchContent.includes("after:"), "orchestrator should resume .opow/epics/ and respect after: ordering");
         assert.ok(/auto-loop|loop/i.test(orchContent) && orchContent.includes("[ ]") && orchContent.includes("[x]"), "orchestrator should auto-loop over unchecked [ ] epic child changes until all [x]");
         assert.ok(orchContent.includes(".worktrees/epic-<epic-slug>") && orchContent.includes("epic/<epic-slug>"), "orchestrator should preserve .worktrees/epic-<epic-slug> before /opow-archive");
+        assert.ok(orchContent.includes("root `.opow/changes/YYYYMMDDHHmmss-<slug>/`") && orchContent.includes("root `.opow/epics/`"), "orchestrator should inspect root .opow/changes/ and root .opow/epics/");
 
         const sddPath = path.join(__dirname, "../../src/skills/openspec/spec-driven-development/SKILL.md");
         const sddContent = fs.readFileSync(sddPath, "utf8");

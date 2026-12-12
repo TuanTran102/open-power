@@ -336,14 +336,24 @@ describe("workflows / slash commands", () => {
     it("workflows support epic branch worktree, child auto-archive into epic branch, and final epic archive", () => {
         const specContent = fs.readFileSync(path.join(workflowsDir, "opow-spec.md"), "utf8");
         assert.ok(
-            specContent.includes(".worktrees/epic-<epic-slug>"),
-            "opow-spec.md should read codebase and .opow/specs/ from .worktrees/epic-<epic-slug> for active epic child changes"
+            specContent.includes(".worktrees/epic-<epic-slug>") && specContent.includes("root (base) workspace"),
+            "opow-spec.md should keep .opow/epics/ and .opow/changes/ in root (base) workspace while reading .opow/specs/ and codebase from .worktrees/epic-<epic-slug>"
+        );
+
+        const planContent = fs.readFileSync(path.join(workflowsDir, "opow-plan.md"), "utf8");
+        assert.ok(
+            planContent.includes(".opow/changes/YYYYMMDDHHmmss-<slug>/") && planContent.includes("root (base) workspace"),
+            "opow-plan.md should enrich .opow/changes/ in root (base) workspace for both standard and epic child changes"
         );
 
         const implContent = fs.readFileSync(path.join(workflowsDir, "opow-implement.md"), "utf8");
         assert.ok(
             implContent.includes(".worktrees/epic-<epic-slug>") && implContent.includes("epic/<epic-slug>"),
             "opow-implement.md should set up .worktrees/epic-<epic-slug> on epic/<epic-slug>"
+        );
+        assert.ok(
+            implContent.includes(".worktrees/epic-<epic-slug>/.opow/specs/") && implContent.includes("root `.opow/epics/<epic-slug>.md`"),
+            "opow-implement.md should merge delta specs into .worktrees/epic-<epic-slug>/.opow/specs/ while ticking [x] and cleaning up in root .opow/"
         );
         assert.ok(
             implContent.includes("epic/<epic-slug>...HEAD"),

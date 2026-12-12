@@ -8,7 +8,7 @@ description: Use when the user wants to execute a task end-to-end (spec → plan
 End-to-end autopilot over the OpenSpec lifecycle (`spec → plan → implement`). Automates unambiguous transitions and pauses **only** when user input is genuinely required.
 
 ## 1. State-Aware Resume (Check First)
-Inspect `.opow/changes/YYYYMMDDHHmmss-<slug>/` (and `.worktrees/epic-<epic-slug>/.opow/epics/` or `.opow/epics/` for active epics) before starting:
+Inspect root `.opow/changes/YYYYMMDDHHmmss-<slug>/` and root `.opow/epics/` (always in the root/base workspace) before starting:
 - **Active change with `tasks.md` having `plan_status: ready`** → jump to **Step 4 (Implement)**.
 - **Active change with `proposal.md` and `plan_status != ready`** → resolve any remaining decisions, then jump to **Step 3 (Plan)**.
 - **No active change, active `.opow/epics/<epic-slug>.md` with unchecked `[ ]` items** → enter **Epic Auto-Loop**, picking the next unblocked `[ ]` item respecting `after:` dependencies.
@@ -18,7 +18,7 @@ Inspect `.opow/changes/YYYYMMDDHHmmss-<slug>/` (and `.worktrees/epic-<epic-slug>
 ## 2. Automatic Lane Routing
 Assess scope before scaffolding change artifacts:
 - **Fast-Track (`< 3` source files, no architectural/API/contract impact)**: Route directly to `/opow-fast` unless the user explicitly requested a full spec.
-- **Too Large / Multi-Domain**: Propose **Epic Mode** via `/opow-spec`, present `.opow/epics/<epic-slug>.md`, and **pause** for approval. Once approved, run the **Epic Auto-Loop**: sequentially execute each unchecked `[ ]` child change respecting `after:` dependencies through `spec → plan → implement` (with each child auto-archiving into `epic/<epic-slug>`), pausing **only** on Smart Pause triggers.
+- **Too Large / Multi-Domain**: Propose **Epic Mode** via `/opow-spec`, create `.opow/epics/<epic-slug>.md` in the root (base) workspace, present it, and **pause** for approval. Once approved, run the **Epic Auto-Loop**: sequentially execute each unchecked `[ ]` child change in root `.opow/changes/` respecting `after:` dependencies through `spec → plan → implement` (with code and archived `.opow/specs/` isolated in `.worktrees/epic-<epic-slug>` on `epic/<epic-slug>`), pausing **only** on Smart Pause triggers.
 - **Standard Feature / Change**: Run the full `spec → plan → implement` pipeline below.
 
 ## 3. Main Agent: `/opow-spec` → `/opow-plan`
@@ -31,7 +31,7 @@ Execute `spec` and `plan` on the **main agent** to preserve direct user interact
 
 ## 4. Phase Isolation: `/opow-implement`
 Isolate implementation from exploration/planning context:
-- **Fresh-Context Subagent (Preferred)**: When the host platform supports subagents, dispatch `/opow-implement` to a dedicated fresh-context subagent with a **bounded handoff** pointing only to `.opow/changes/<id>/` (`design.md`, `tasks.md`, `specs/*.spec.md`).
+- **Fresh-Context Subagent (Preferred)**: When the host platform supports subagents, dispatch `/opow-implement` to a dedicated fresh-context subagent with a **bounded handoff** pointing only to root `.opow/changes/<id>/` (`design.md`, `tasks.md`, `specs/*.spec.md`).
 - **Inline Fallback**: On platforms without subagent support, execute `/opow-implement` inline.
 - **Blocker Pause**: If `/opow-implement` hits an unrecoverable blocker (missing env/credentials, unresolvable test failure), pause and surface the blocker to the user; resume on reply.
 
