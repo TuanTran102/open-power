@@ -1,7 +1,7 @@
 ---
 domain: workflows
 status: active
-last_updated: 2026-12-11T23:55:00+07:00
+last_updated: 2026-12-12T20:58:00+07:00
 ---
 
 # Living Spec: Workflows & Spec-Driven Development
@@ -112,13 +112,13 @@ All change workspaces and archived change histories use the timestamp-prefixed f
 ```
 
 ### Capability: Fast-Track Bugfix & Small Change Lane (/opow-fast)
-The `/opow-fast` workflow provides a lightweight lane for bugfixes, hotfixes, and scoped enhancements touching `< 3` source files with no architectural or breaking API changes, using `opow-systematic-debugging`, `opow-test-driven-development`, and `opow-verification-before-completion` without scaffolding `proposal.md` or `design.md`. If scope expands to `>= 3` source files or architectural/contract changes, `/opow-fast` escalates to `/opow-spec`. All installed skills and slash command workflows are prefixed with `opow-` (`opow-<name>`).
+The `/opow-fast` workflow provides a lightweight lane for bugfixes, hotfixes, and scoped enhancements touching `< 3` source files with no architectural or breaking API changes, using `opow-systematic-debugging`, `opow-using-git-worktrees`, `opow-test-driven-development`, and `opow-verification-before-completion` without scaffolding `proposal.md` or `design.md`. It isolates all edits and test runs in `.worktrees/YYYYMMDDHHmmss-fast-<slug>` on branch `feat/YYYYMMDDHHmmss-fast-<slug>` (or centralized `.worktrees/<repo-name>/<change-id>` in multi-repo hubs), preserves the worktree and any minimal delta spec in root `.opow/changes/YYYYMMDDHHmmss-fast-<slug>/specs/` for user review/UAT, and hands off to `/opow-archive` without merging into `main` or updating `.opow/specs/` directly. If scope expands to `>= 3` source files or architectural/contract changes, `/opow-fast` escalates to `/opow-spec`. All installed skills and slash command workflows are prefixed with `opow-` (`opow-<name>`).
 
 ```markdown
-### Scenario: Fast-track bugfix under /opow-fast
+### Scenario: Fast-track bugfix under /opow-fast with worktree isolation
 - **Given**: A bugfix or small change touching < 3 source files without architectural impact
 - **When**: Executing `/opow-fast`
-- **Then**: It diagnoses via `opow-systematic-debugging`, skips `proposal.md` and `design.md`, creates at most a minimal delta spec if behavior changes, implements with TDD, and verifies 100% pass rate via `opow-verification-before-completion`
+- **Then**: It diagnoses via `opow-systematic-debugging`, creates `.worktrees/YYYYMMDDHHmmss-fast-<slug>` on `feat/YYYYMMDDHHmmss-fast-<slug>` (or `.worktrees/<repo-name>/<change-id>` in multi-repo hubs), skips `proposal.md` and `design.md`, creates at most a minimal delta spec in root `.opow/changes/` if behavior changes, implements and verifies 100% pass rate inside the worktree, and halts with the worktree and optional delta spec intact for `/opow-archive`
 ```
 
 ### Capability: Grounding Exploration Output into Context Manifests in /opow-spec
@@ -155,7 +155,7 @@ The `/opow-implement` workflow SHALL automatically enforce Git worktree isolatio
 ```
 
 ### Capability: Isolated Worktree Lifecycle & Handoff to /opow-archive
-Implementation skills (`opow-subagent-driven-development`, `opow-executing-plans`, `opow-finishing-a-development-branch`), `openspec-lifecycle`, and `/opow-implement` preserve `.worktrees/<change-name>` for non-epic changes and `.worktrees/epic-<epic-slug>` for epic changes upon completion of implementation tasks, verifying all Delta Acceptance Criteria via `opow-verification-before-completion` and handing off to `/opow-archive`. Auto-archiving an epic child change (`epic: <epic-slug>`) into `epic/<epic-slug>` is permitted, while merging `feat/<change-id>` (non-epic) or `epic/<epic-slug>` (epic) into `main` / `default_branch` and removing `.worktrees/<change-name>` / `.worktrees/epic-<epic-slug>` remain owned exclusively by `/opow-archive`.
+Implementation skills (`opow-subagent-driven-development`, `opow-executing-plans`, `opow-finishing-a-development-branch`), `openspec-lifecycle`, `/opow-implement`, and `/opow-fast` preserve `.worktrees/<change-name>` for standard and fast-track changes and `.worktrees/epic-<epic-slug>` for epic changes upon completion of implementation tasks, verifying all Delta Acceptance Criteria via `opow-verification-before-completion` and handing off to `/opow-archive`. `/opow-archive` handles both full changes and `/opow-fast` changes (with or without `design.md` or `.opow/changes/<change-id>/`), merging `feat/<change-id>` into `main`/`<default_branch>`, updating `.opow/specs/` when delta specs exist, and removing the worktree, branch, and change folder. Auto-archiving an epic child change (`epic: <epic-slug>`) into `epic/<epic-slug>` is permitted, while merging `feat/<change-id>` (non-epic) or `epic/<epic-slug>` (epic) into `main` / `default_branch` and removing `.worktrees/<change-name>` / `.worktrees/epic-<epic-slug>` remain owned exclusively by `/opow-archive`.
 
 `opow-finishing-a-development-branch` SHALL enforce an OpenSpec Lifecycle Guard (Hard-Gate) at Step 0: if an active OpenSpec change (`.opow/changes/` or `.worktrees/<change-name>`) is detected, it immediately halts, prohibits merge/deletion actions, and redirects execution to verification / `/opow-archive`.
 
@@ -252,7 +252,7 @@ Workflows and OpenSpec templates/skills support opt-in Multi-Repo Hub Workspaces
 - **Epic Auto-Loop**: Once `.opow/epics/<epic-slug>.md` is approved, sequentially executes each unchecked `[ ]` child change respecting `after:` dependencies (`spec → plan → implement`, with each child auto-archiving into `epic/<epic-slug>`), pausing ONLY on Smart Pause triggers.
 - **Smart Pause Policy**: Resolves codebase *facts* autonomously and skips intermediate gates when unambiguous; pauses ONLY on unresolved Frontier Decisions, breaking/high-risk changes or Epic Mode, or unrecoverable implementation blockers.
 - **Phase Isolation**: Runs `spec` and `plan` on the main agent; dispatches `/opow-implement` to a dedicated fresh-context subagent with bounded `.opow/changes/<id>/` paths (falling back to inline execution when subagents are unavailable).
-- **OpenSpec Lifecycle Guard**: Halts after `/opow-implement` verification passes (or once all epic `[ ]` items are `[x]`), preserving `.worktrees/<change-name>` or `.worktrees/epic-<epic-slug>` intact and handing off to `/opow-archive`.
+- **OpenSpec Lifecycle Guard**: Halts after `/opow-implement` or `/opow-fast` verification passes (or once all epic `[ ]` items are `[x]`), preserving `.worktrees/<change-name>` (including `YYYYMMDDHHmmss-fast-<slug>`) or `.worktrees/epic-<epic-slug>` intact and handing off to `/opow-archive`.
 
 ```markdown
 ### Scenario: End-to-end orchestration with Smart Pause and Phase Isolation
@@ -296,7 +296,7 @@ All standard workflows are defined and distributed with the `opow-` prefix:
 2. `opow-plan.md` (`/opow-plan`): In-place atomic TDD plan enrichment of `.opow/changes/YYYYMMDDHHmmss-<slug>/tasks.md` inheriting concrete file links.
 3. `opow-implement.md` (`/opow-implement`): TDD implementation with mandatory Git worktree isolation hard-gate, bounded subagent handoff, final verification gate (`opow-verification-before-completion`), and `[<timestamp>]` commit prefix.
 4. `opow-archive.md` (`/opow-archive`): Living spec merge, `Key Files / Code Map` sync from `design.md`, changelog recording, worktree removal, and change folder archiving.
-5. `opow-fast.md` (`/opow-fast`): Fast-track bugfixes and <3-file changes using `opow-systematic-debugging`, TDD, and minimal delta tracking without `proposal.md`/`design.md`.
+5. `opow-fast.md` (`/opow-fast`): Fast-track bugfixes and <3-file changes inside an isolated git worktree (`YYYYMMDDHHmmss-fast-<slug>`) using `opow-systematic-debugging`, TDD, and minimal delta tracking without `proposal.md`/`design.md`, handing off to `/opow-archive`.
 6. `opow-explore.md` (`/opow-explore`): Optional standalone spike probe (checks `.opow/specs/` first with selective & progressive reading).
 7. `opow-sync-spec.md` (`/opow-sync-spec`): Code drift detection and reverse spec synchronization.
 8. `opow-go.md` (`/opow-go`): End-to-end autopilot orchestrator (`opow-orchestrator`) with auto-routing, Smart Pause, state-aware resume, and fresh-context implement subagent isolation.
