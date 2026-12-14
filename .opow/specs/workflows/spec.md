@@ -1,7 +1,7 @@
 ---
 domain: workflows
 status: active
-last_updated: 2026-12-12T21:00:00+07:00
+last_updated: 2026-12-14T23:30:00+07:00
 ---
 
 # Living Spec: Workflows & Spec-Driven Development
@@ -143,7 +143,7 @@ The `/opow-explore` workflow serves as an optional lightweight probe for technic
 ```
 
 ### Capability: Mandatory Git Worktree Isolation Hard-Gate in /opow-implement
-The `/opow-implement` workflow SHALL automatically enforce Git worktree isolation as a mandatory hard-gate without requesting user consent. It verifies whether the execution environment is inside the isolated worktree (`GIT_DIR != GIT_COMMON`). If running in the root workspace (`GIT_DIR == GIT_COMMON`), it automatically ensures `.worktrees/` is ignored, creates the worktree at `.worktrees/<change-name>` on branch `feat/<change-name>`, and binds all subsequent tool operations, file edits, and test runs strictly to `.worktrees/<change-name>/`, prohibiting any modifications to the root workspace.
+The `/opow-implement` workflow SHALL automatically enforce Git worktree isolation as a mandatory hard-gate without requesting user consent. It verifies whether the execution environment is inside the isolated worktree (`GIT_DIR != GIT_COMMON`). If running in the root workspace (`GIT_DIR == GIT_COMMON`), it automatically ensures `.worktrees/` is ignored, creates the worktree at `.worktrees/<change-name>` on branch `feat/<change-name>`, and binds all subsequent source code edits, tool calls, and test runs strictly to `.worktrees/<change-name>/`, prohibiting any source code modifications to the root workspace (only OpenSpec tracking updates to root `.opow/changes/<change-id>/tasks.md` and `.opow/epics/<epic-slug>.md` touch base `.opow/`).
 
 ```markdown
 ### Scenario: Automatic hard-gate worktree isolation
@@ -247,9 +247,9 @@ Workflows and OpenSpec templates/skills support opt-in Multi-Repo Hub Workspaces
 
 ### Capability: End-to-End Flow Orchestrator (opow-orchestrator & /opow-go)
 `src/skills/openspec/orchestrator/SKILL.md` (installed as `opow-orchestrator`) and `src/templates/workflows/opow-go.md` (`/opow-go`) orchestrate `spec → plan → implement` from a single invocation:
-- **State-Aware Resume**: Inspects `.opow/changes/YYYYMMDDHHmmss-<slug>/` (`plan_status: ready` → `implement`; `proposal.md` with `plan_status != ready` → `plan`; no active change → check active `.opow/epics/<epic-slug>.md` for next unblocked `[ ]` child or halt if all `[x]`; else auto-routing).
-- **Automatic Lane Routing**: Routes `≤ 3` source files in the same domain/package (excluding test files) with no architectural/contract impact to `/opow-fast`, proposes Epic Mode and pauses for multi-domain requests, or runs full `spec → plan → implement`.
-- **Epic Auto-Loop**: Once `.opow/epics/<epic-slug>.md` is approved, sequentially executes each unchecked `[ ]` child change respecting `after:` dependencies (`spec → plan → implement`, with each child auto-archiving into `epic/<epic-slug>`), pausing ONLY on Smart Pause triggers.
+- **State-Aware Resume**: Inspects root `.opow/changes/YYYYMMDDHHmmss-<slug>/` and root `.opow/epics/` (always in the root/base workspace) before starting (`plan_status: ready` → `implement`; `proposal.md` with `plan_status != ready` → `plan`; no active change → check active `.opow/epics/<epic-slug>.md` for next unblocked `[ ]` child or halt if all `[x]`; else auto-routing).
+- **Automatic Lane Routing**: Routes `≤ 3` source files in the same domain/package (excluding test files) with no architectural/contract impact to `/opow-fast`, proposes Epic Mode and pauses for multi-domain requests (creating `.opow/epics/<epic-slug>.md` in the root workspace), or runs full `spec → plan → implement`.
+- **Epic Auto-Loop**: Once root `.opow/epics/<epic-slug>.md` is approved, sequentially executes each unchecked `[ ]` child change in root `.opow/changes/` respecting `after:` dependencies (`spec → plan → implement`, with code and archived `.opow/specs/` isolated in `.worktrees/epic-<epic-slug>` on `epic/<epic-slug>` until `/opow-archive`), pausing ONLY on Smart Pause triggers.
 - **Smart Pause Policy**: Resolves codebase *facts* autonomously and skips intermediate gates when unambiguous; pauses ONLY on unresolved Frontier Decisions, breaking/high-risk changes or Epic Mode, or unrecoverable implementation blockers.
 - **Phase Isolation**: Runs `spec` and `plan` on the main agent; dispatches `/opow-implement` to a dedicated fresh-context subagent with bounded `.opow/changes/<id>/` paths (falling back to inline execution when subagents are unavailable).
 - **OpenSpec Lifecycle Guard**: Halts after `/opow-implement` or `/opow-fast` verification passes (or once all epic `[ ]` items are `[x]`), preserving `.worktrees/<change-name>` (including `YYYYMMDDHHmmss-fast-<slug>`) or `.worktrees/epic-<epic-slug>` intact and handing off to `/opow-archive`.
@@ -268,20 +268,20 @@ Workflows and OpenSpec templates/skills support opt-in Multi-Repo Hub Workspaces
 ```
 
 ### Capability: Epic Branch Worktree & Child Auto-Archive Lifecycle
-Epic changes isolate all child work onto a persistent epic branch `epic/<epic-slug>` in `.worktrees/epic-<epic-slug>` (or `.worktrees/<repo-name>/epic-<epic-slug>` in multi-repo hubs), auto-archiving each verified child change into `epic/<epic-slug>` while keeping `main` untouched until final `/opow-archive`.
+Epic changes author and track `.opow/epics/<epic-slug>.md` and `.opow/changes/<change-id>/` in the **root (base) workspace** (`.worktrees/epic-<epic-slug>` is NOT created during `/opow-spec`, only during `/opow-implement`), while isolating all child code and archived `.opow/specs/` onto a persistent epic branch `epic/<epic-slug>` in `.worktrees/epic-<epic-slug>` (or `.worktrees/<repo-name>/epic-<epic-slug>` in multi-repo hubs), auto-archiving each verified child change into `epic/<epic-slug>` while keeping `main` untouched until final `/opow-archive`.
 
 ```markdown
 ### Scenario: Child change setup and baseline reading on epic branch
-- **Given**: An active epic `.opow/epics/<epic-slug>.md` and an approved child change with `epic: <epic-slug>` in `proposal.md`
-- **When**: Executing `/opow-spec` or `/opow-implement` for the child change
-- **Then**: `/opow-spec` reads codebase and `.opow/specs/` from `.worktrees/epic-<epic-slug>/` if present
+- **Given**: An active epic `.opow/epics/<epic-slug>.md` in the root workspace and an approved child change with `epic: <epic-slug>` in `proposal.md`
+- **When**: Executing `/opow-spec`, `/opow-plan`, or `/opow-implement` for the child change
+- **Then**: `/opow-spec` reads `.opow/epics/<epic-slug>.md` from the root workspace, reads `.opow/specs/` and codebase files from `.worktrees/epic-<epic-slug>/` if present, and creates `.opow/changes/<change-id>/` in the root workspace; `/opow-plan` enriches root `.opow/changes/<change-id>/tasks.md` in-place
 - **And**: `/opow-implement` ensures `.worktrees/epic-<epic-slug>` exists on `epic/<epic-slug>`, creates `.worktrees/<change-id>` on `feat/<change-id>` branched from `epic/<epic-slug>`, and runs Two-Axis Review against `epic/<epic-slug>...HEAD`
 
 ### Scenario: Automatic child archive into epic branch upon /opow-implement completion
 - **Given**: A child change with `epic: <epic-slug>` in `proposal.md` passing tests, Delta AC check, and Two-Axis Review in `/opow-implement`
 - **When**: Step 7 of `/opow-implement` runs (under `/opow-go` or standalone `/opow-implement`)
 - **Then**: `feat/<change-id>` is merged into `epic/<epic-slug>` inside `.worktrees/epic-<epic-slug>` and verified with tests (halting on conflict/failure)
-- **And**: Delta specs are merged into `.opow/specs/` (syncing `Key Files / Code Map`), `.opow/changes/<change-id>/` is deleted, the item is ticked `[x]` in `.opow/epics/<epic-slug>.md`, and `.worktrees/<change-id>` + `feat/<change-id>` are removed
+- **And**: Delta specs are merged from root `.opow/changes/<change-id>/specs/` into `.worktrees/epic-<epic-slug>/.opow/specs/` (syncing `Key Files / Code Map`) and committed on `epic/<epic-slug>`, while root `.opow/changes/<change-id>/` is deleted, the item is ticked `[x]` in root `.opow/epics/<epic-slug>.md`, and `.worktrees/<change-id>` + `feat/<change-id>` are removed
 - **And**: `.worktrees/epic-<epic-slug>` remains intact and `main` is NOT modified
 
 ### Scenario: Final epic archive to main
