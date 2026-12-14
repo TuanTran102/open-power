@@ -1,7 +1,7 @@
 {
     "name": "open-power",
     "version": "1.1.0",
-    "description": "CLI to install and auto-update Superpowers skills for Cline, Antigravity, Claude Code, and Codex",
+    "description": "CLI to install and sync OpenSpec living specs, slash-command workflows, rules, and vendored Superpowers skills for Cline, Antigravity, Claude Code, and Codex",
     "type": "commonjs",
     "bin": {
         "open-power": "bin/cli.js",
